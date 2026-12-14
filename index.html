@@ -327,48 +327,55 @@
     }
 
     function medirSequencia(datas) {
-      if (!datas || datas.length === 0) return 0;
-      const setD = new Set(datas);
+      const aniv = App.aniv || '';
+      const setD = new Set(datas || []);
+      if (setD.size === 0 && !aniv) return 0;
+
       const cheia = {};
       const bonusSem = {};
 
       App.semanas.forEach(sem => {
         const ds = App.dias.filter(d => d.iso >= sem.inicioIso && d.iso <= sem.fimIso);
         const ferias = ds.filter(d => setD.has(d.iso)).length;
-        const ferLivres = ds.filter(d => Boolean(d.feriado) && !setD.has(d.iso)).length;
-        const temAniv = (App.aniv && App.aniv >= sem.inicioIso && App.aniv <= sem.fimIso) ? 1 : 0;
+        const temAniv = (aniv && aniv >= sem.inicioIso && aniv <= sem.fimIso) ? 1 : 0;
+        const ferLivres = ds.filter(d => Boolean(d.feriado) && !setD.has(d.iso) && d.iso !== aniv).length;
         const alvo = Math.min(5, ds.length);
-        cheia[sem.idx] = (ferias + ferLivres + temAniv) >= alvo;
+        cheia[sem.idx] = (ferias + temAniv + ferLivres) >= alvo && (ferias + temAniv) > 0;
         bonusSem[sem.idx] = cheia[sem.idx] ? Math.max(0, alvo - ferias - temAniv) : 0;
       });
 
-      const bonusRest = Object.assign({}, bonusSem);
-      let max = 0, cur = 0, ponte = 0, ult = null;
+      let max = 0;
+      const total = App.dias.length;
 
-      App.dias.forEach(d => {
-        const m = setD.has(d.iso);
-        const isAniv = Boolean(App.aniv && d.iso === App.aniv);
-        const fl = Boolean(d.feriado) && !m;
-        if (m || isAniv || fl) {
-          if (cur > 0 && ponte > 0) {
-            if (ponte > ((ult !== null && cheia[ult] && cheia[d.semIdx]) ? 4 : 2)) {
-              cur = 0;
-              Object.assign(bonusRest, bonusSem);
-            }
-          }
-          ponte = 0;
-          ult = d.semIdx;
-          if (m || isAniv) {
+      for (let i = 0; i < total; i++) {
+        const d0 = App.dias[i];
+        const iniOk = setD.has(d0.iso) ||
+          (aniv && d0.iso === aniv) ||
+          (Boolean(d0.feriado) && cheia[d0.semIdx] && bonusSem[d0.semIdx] > 0);
+        if (!iniOk) continue;
+
+        let cur = 0, ponte = 0;
+        const folgasSem = {};
+        const bonusRest = Object.assign({}, bonusSem);
+
+        for (let j = i; j < total; j++) {
+          const d = App.dias[j];
+          const m = setD.has(d.iso);
+          const isAniv = Boolean(aniv && d.iso === aniv);
+          const fl = Boolean(d.feriado) && !m && !isAniv && cheia[d.semIdx] && bonusRest[d.semIdx] > 0;
+
+          if (m || isAniv || fl) {
+            if (fl) bonusRest[d.semIdx] -= 1;
+            ponte = 0;
             cur++;
-          } else if (fl && cheia[d.semIdx] && bonusRest[d.semIdx] > 0) {
-            cur++;
-            bonusRest[d.semIdx]--;
+            if (cur > max) max = cur;
+          } else {
+            ponte++;
+            folgasSem[d.semIdx] = (folgasSem[d.semIdx] || 0) + 1;
+            if (ponte > 4 || folgasSem[d.semIdx] > 2) break;
           }
-          if (cur > max) max = cur;
-        } else if (cur > 0) {
-          ponte++;
         }
-      });
+      }
       return max;
     }
 
@@ -469,17 +476,27 @@
       const direito = Math.max(1, Number(document.getElementById('inDireito').value) || 25);
       const n = normalizarFeriados(Array.from(App.sel));
       App.sel = new Set(n.datas);
+      const qtd = n.datas.length;
       const creds = n.datas.reduce((s, iso) => s + (App.mapa[iso] ? App.mapa[iso].creditos : 0), 0);
       const seq = medirSequencia(n.datas);
 
-      document.getElementById('uiK2V').textContent = `${n.datas.length} / ${direito}`;
-      document.getElementById('cardDias').className = 'lrs-kpi ' + (n.datas.length === direito ? 'vd' : 'am');
+      document.getElementById('uiK2V').textContent = `${qtd} / ${direito}`;
+      document.getElementById('cardDias').className = 'lrs-kpi ' + (qtd === direito ? 'vd' : (qtd > direito ? 'vm' : 'am'));
+      document.getElementById('uiK2S').textContent = qtd === direito
+        ? (pt ? '✔ Total de dias de férias completo' : '✔ Exact vacation entitlement selected')
+        : (qtd < direito
+          ? (pt ? `Faltam marcar ${direito - qtd} dia(s) (aniversário é extra)` : `${direito - qtd} more day(s) required (birthday is extra)`)
+          : (pt ? `⚠️ Excedeste em ${qtd - direito} dia(s) — desmarca para submeter` : `⚠️ Exceeded by ${qtd - direito} day(s) — unselect to submit`));
+
       document.getElementById('uiK3V').textContent = creds;
       document.getElementById('uiK3S').textContent = n.livres.size > 0
         ? (pt ? `${n.livres.size} feriado(s) a 0 créd.` : `${n.livres.size} holiday(s) at 0 cr.`)
         : (pt ? 'Soma dos dias marcados' : 'Sum of selected days');
+
       document.getElementById('uiK4V').textContent = `${seq} ${pt ? 'dias' : 'days'}`;
-      document.getElementById('uiK4S').textContent = pt ? 'Mínimo obrigatório: 10 dias' : 'Mandatory minimum: 10 days';
+      document.getElementById('uiK4S').textContent = App.aniv
+        ? (pt ? 'Mínimo: 10 dias seguidos (🎂 incluído se junto)' : 'Min: 10 consecutive days (🎂 included if adjacent)')
+        : (pt ? 'Mínimo obrigatório: 10 dias (🎂 conta se junto)' : 'Mandatory min: 10 days (🎂 counts if adjacent)');
       document.getElementById('cardSeq').className = 'lrs-kpi ' + (seq >= 10 ? 'vd' : 'vm');
 
       desenharMeses(n);
@@ -572,11 +589,11 @@
       window.open(url, '_blank');
     }
 
-    function submeterViaForms() {
+   function submeterViaForms() {
       const pt = App.lang !== 'EN';
       const mec = document.getElementById('inMec').value.trim();
       const pin = document.getElementById('inPin').value.trim();
-      const direito = Math.max(1, Number(document.getElementById('inDireito').value) || 25);
+      const direito = Math.max(1, Number(document.getElementById('inDireito').value) || 0);
       const msg = document.getElementById('msgSubmeter');
 
       if (!mec || !pin) {
@@ -585,22 +602,32 @@
         return;
       }
       if (!validarAnivLocal()) return;
+
       const datas = Array.from(App.sel).sort();
-      if (datas.length !== direito) {
+      if (datas.length < direito) {
         msg.className = 'lrs-msg err';
         msg.textContent = pt
-          ? `Selecionaste ${datas.length} dias, mas indicaste ${direito} dias a marcar.`
-          : `You selected ${datas.length} days, but set ${direito} days to select.`;
+          ? `Não é possível submeter abaixo dos teus dias de férias: marcaste ${datas.length} dias, faltam marcar ${direito - datas.length} dia(s) para completar os ${direito} dias.`
+          : `Cannot submit below your vacation entitlement: you selected ${datas.length} days, please select ${direito - datas.length} more to reach ${direito} days.`;
         return;
       }
+      if (datas.length > direito) {
+        msg.className = 'lrs-msg err';
+        msg.textContent = pt
+          ? `Não é possível submeter acima dos teus dias de férias: marcaste ${datas.length} dias, desmarca ${datas.length - direito} dia(s) para ficar exatamente nos ${direito} dias.`
+          : `Cannot submit above your vacation entitlement: you selected ${datas.length} days, please unselect ${datas.length - direito} day(s) to match ${direito} days.`;
+        return;
+      }
+
       const seq = medirSequencia(datas);
       if (seq < 10) {
         msg.className = 'lrs-msg err';
         msg.textContent = pt
-          ? `Falta cumprir o bloco mínimo de 10 dias úteis seguidos (atual: ${seq} dias).`
-          : `Requires at least 10 consecutive working days in one block (current: ${seq} days).`;
+          ? `Não é possível submeter sem 10 dias úteis seguidos num bloco (maior bloco atual: ${seq} dias${App.aniv ? ', já contando o Dia de Aniversário' : ' — se tens Dia de Aniversário junto às férias, indica-o acima para contar'}).`
+          : `Cannot submit without at least 10 consecutive working days in one block (current longest block: ${seq} days${App.aniv ? ', already counting Birthday Leave' : ' — if your Birthday Leave is adjacent, select it above so it counts'}).`;
         return;
       }
+
       if (!document.getElementById('chkConfirmo').checked) {
         msg.className = 'lrs-msg err';
         msg.textContent = pt ? 'Assinala a caixa de confirmação antes de continuar.' : 'Please tick the confirmation box first.';
