@@ -90,6 +90,11 @@
 </head>
 <body>
 
+  <!-- SE NÃO COLOCOU O LINK NA CÉLULA B5 DA ABA CONFIG, PODE COLÁ-LO NA LINHA ABAIXO (COM OU SEM ASPAS): -->
+  <script type="text/plain" id="linkFormsGuardado">
+    COLE_AQUI_O_LINK_PREENCHIDO_DO_GOOGLE_FORMS
+  </script>
+
   <header class="lrs-bar">
     <div class="lrs-head">
       <svg class="lrs-logo" viewBox="0 0 1000 1000" aria-label="Lidl">
@@ -107,27 +112,27 @@
       </div>
     </div>
     <div class="lrs-nav">
-      <button class="lrs-bt lrs-bt-lang ativo" id="btPT" onclick="definirIdioma('PT')">🇵🇹 PT</button>
-      <button class="lrs-bt lrs-bt-lang" id="btEN" onclick="definirIdioma('EN')">🇬🇧 EN</button>
-      <button class="lrs-bt" id="btSair" style="display:none;" onclick="sairPortal()">Sair</button>
+      <button type="button" class="lrs-bt lrs-bt-lang ativo" id="btPT" onclick="definirIdioma('PT')">🇵🇹 PT</button>
+      <button type="button" class="lrs-bt lrs-bt-lang" id="btEN" onclick="definirIdioma('EN')">🇬🇧 EN</button>
+      <button type="button" class="lrs-bt" id="btSair" style="display:none;" onclick="sairPortal()">Sair</button>
     </div>
   </header>
 
   <main class="lrs-wrap">
 
-    <!-- ECRÃ 1: LOGIN OBRIGATÓRIO -->
+    <!-- ECRÃ 1: LOGIN OBRIGATÓRIO (COM TEXTOS PRÉ-PREENCHIDOS) -->
     <section id="vistaLogin" class="lrs-login-card">
-      <h2 id="uiTitLogin" style="margin:0 0 6px; color:var(--lrs-navy); font-size:19px;"></h2>
-      <p id="uiSubLogin" style="margin:0 0 16px; color:var(--lrs-sub); font-size:13px;"></p>
+      <h2 id="uiTitLogin" style="margin:0 0 6px; color:var(--lrs-navy); font-size:19px;">Acesso do Colaborador</h2>
+      <p id="uiSubLogin" style="margin:0 0 16px; color:var(--lrs-sub); font-size:13px;">Introduz o teu Nº Mecanográfico e PIN para carregar automaticamente os teus dias de férias.</p>
       <div class="lrs-fld">
-        <label id="lblMec" for="inMec"></label>
+        <label id="lblMec" for="inMec">Nº Mecanográfico</label>
         <input class="lrs-inp" id="inMec" type="text" inputmode="numeric" placeholder="Ex: 10452" autocomplete="off">
       </div>
       <div class="lrs-fld">
-        <label id="lblPin" for="inPin"></label>
-        <input class="lrs-inp lrs-mask" id="inPin" type="text" inputmode="numeric" maxlength="10" placeholder="••••" autocomplete="off">
+        <label id="lblPin" for="inPin">Código PIN Individual</label>
+        <input class="lrs-inp lrs-mask" id="inPin" type="password" inputmode="numeric" maxlength="10" placeholder="••••" autocomplete="off">
       </div>
-      <button class="lrs-bt lrs-bt-az" id="btEntrar" style="width:100%; padding:11px; font-size:15px;" onclick="entrarPortal()"></button>
+      <button type="button" class="lrs-bt lrs-bt-az" id="btEntrar" style="width:100%; padding:11px; font-size:15px;" onclick="entrarPortal()">Entrar no Calendário</button>
       <div id="msgLogin" class="lrs-msg"></div>
     </section>
 
@@ -136,7 +141,7 @@
 
       <section class="lrs-box">
         <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="alternarRegras()">
-          <strong id="uiTitRegras"></strong>
+          <strong id="uiTitRegras">ℹ️ Regras de Créditos e Feriados (Clica para mostrar/ocultar)</strong>
           <span id="uiSetaRegras">▼</span>
         </div>
         <div id="uiCorpoRegras" style="margin-top:10px; padding-top:10px; border-top:1px solid #E2E8F0; font-size:13px;"></div>
@@ -144,22 +149,22 @@
 
       <div class="lrs-kpis">
         <div class="lrs-kpi">
-          <div class="lrs-kpi-t" id="uiK1T"></div>
+          <div class="lrs-kpi-t" id="uiK1T">Colaborador Autenticado</div>
           <div class="lrs-kpi-v" id="uiK1V">-</div>
           <div class="lrs-kpi-s" id="uiK1S"></div>
         </div>
         <div class="lrs-kpi am" id="cardDias">
-          <div class="lrs-kpi-t" id="uiK2T"></div>
+          <div class="lrs-kpi-t" id="uiK2T">Dias de Férias Selecionados</div>
           <div class="lrs-kpi-v" id="uiK2V">0 / 0</div>
           <div class="lrs-kpi-s" id="uiK2S"></div>
         </div>
         <div class="lrs-kpi">
-          <div class="lrs-kpi-t" id="uiK3T"></div>
+          <div class="lrs-kpi-t" id="uiK3T">Créditos Estimados do Pedido</div>
           <div class="lrs-kpi-v" id="uiK3V">0</div>
           <div class="lrs-kpi-s" id="uiK3S"></div>
         </div>
         <div class="lrs-kpi vm" id="cardSeq">
-          <div class="lrs-kpi-t" id="uiK4T"></div>
+          <div class="lrs-kpi-t" id="uiK4T">Maior Bloco Consecutivo</div>
           <div class="lrs-kpi-v" id="uiK4V">0 dias</div>
           <div class="lrs-kpi-s" id="uiK4S"></div>
         </div>
@@ -167,13 +172,13 @@
 
       <div class="lrs-bday" id="boxAniversario">
         <div>
-          <strong id="uiAnivT" style="color:#1E40AF;"></strong>
+          <strong id="uiAnivT" style="color:#1E40AF;">🎂 Dia de Aniversário (0 Créditos — Dia Extra / Escolha Direta)</strong>
           <div id="uiAnivD" style="font-size:12px; color:#1E3A8A; margin-top:2px;"></div>
           <div id="msgAniv" style="font-size:12px; font-weight:700; margin-top:4px;"></div>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <input class="lrs-inp" type="date" id="inDataAniv" min="2027-01-01" max="2027-12-31" style="width:auto;" onchange="validarAnivLocal()">
-          <button class="lrs-bt lrs-bt-az" id="btSoAniv" onclick="enviarApenasAniversario()"></button>
+          <button type="button" class="lrs-bt lrs-bt-az" id="btSoAniv" onclick="enviarApenasAniversario()">Enviar Só Aniversário</button>
         </div>
       </div>
 
@@ -182,7 +187,7 @@
           <div id="uiLegenda" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <small id="uiAvisoCal" style="color:var(--lrs-red); font-weight:700;"></small>
-            <button class="lrs-bt" id="btLimparCal" onclick="limparSelecao()"></button>
+            <button type="button" class="lrs-bt" id="btLimparCal" onclick="limparSelecao()">Limpar Férias</button>
           </div>
         </div>
         <div class="lrs-cal" id="grelhaMeses"></div>
@@ -191,10 +196,10 @@
       <section class="lrs-box">
         <label style="display:flex; gap:9px; align-items:flex-start; cursor:pointer; font-weight:600;">
           <input type="checkbox" id="chkConfirmo" style="margin-top:3px; transform:scale(1.2);">
-          <span id="uiTxtConfirmo"></span>
+          <span id="uiTxtConfirmo">Confirmo os meus dias de férias para 2027. Na janela seguinte do Formulário Oficial, não alteres nenhum campo e clica apenas em "Enviar".</span>
         </label>
         <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-          <button class="lrs-bt lrs-bt-vd" style="padding:11px 22px; font-size:15px;" id="btSubmeter" onclick="submeterViaForms()"></button>
+          <button type="button" class="lrs-bt lrs-bt-vd" style="padding:11px 22px; font-size:15px;" id="btSubmeter" onclick="submeterViaForms()">Continuar e Enviar no Formulário Oficial ➔</button>
         </div>
         <div id="msgSubmeter" class="lrs-msg"></div>
       </section>
@@ -204,10 +209,6 @@
   </main>
 
   <script>
-    // 1. COLE AQUI O LINK PREENCHIDO ("/viewform?usp=pp_url...") DO SEU GOOGLE FORMS (ou coloque-o em Config!B5 na folha):
-    const LINK_FORMS_PREENCHIDO = 'https://docs.google.com/forms/d/e/1FAIpQLSe30t9S5y5kLfdD6cG1fTTN6sts3F_vqNPYEVIP3FkW7ScDZg/viewform?usp=pp_url&entry.795419927=MEC_AQUI&entry.185701814=PIN_AQUI&entry.599031566=DATAS_AQUI&entry.2091551127=ANIV_AQUI
-';
-
     const FERIADOS_2027 = {
       '2027-01-01': 'Ano Novo',
       '2027-03-26': 'Sexta-feira Santa',
@@ -239,7 +240,16 @@
       return 1;
     }
 
-    /* ==================== DESENCRIPTAÇÃO LOCAL SHA-256 ==================== */
+    function obterLinkFormsBase() {
+      if (window.LINK_FORMS_CONFIG && window.LINK_FORMS_CONFIG.indexOf('docs.google.com') !== -1) {
+        return window.LINK_FORMS_CONFIG.trim();
+      }
+      const el = document.getElementById('linkFormsGuardado');
+      if (!el) return '';
+      const txt = (el.textContent || '').trim().replace(/^['"\s]+|['";\s]+$/g, '');
+      return txt.indexOf('docs.google.com') !== -1 ? txt : '';
+    }
+
     function sha256Hex(str) {
       const K = [
         0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -413,64 +423,69 @@
     };
 
     function entrarPortal() {
-      const pt = App.lang !== 'EN';
-      const mec = document.getElementById('inMec').value.trim();
-      const pin = document.getElementById('inPin').value.trim();
       const msg = document.getElementById('msgLogin');
+      try {
+        const pt = App.lang !== 'EN';
+        const mec = document.getElementById('inMec').value.trim();
+        const pin = document.getElementById('inPin').value.trim();
 
-      if (!mec || !pin) {
+        if (!mec || !pin) {
+          msg.className = 'lrs-msg err';
+          msg.textContent = pt ? 'Preenche o Nº Mecanográfico e o PIN.' : 'Please enter your Employee ID and PIN.';
+          return;
+        }
+
+        const bt = document.getElementById('btEntrar');
+        bt.disabled = true;
+
+        carregarDadosJs(ok => {
+          bt.disabled = false;
+          if (!ok || !window.DADOS_ACESSO_27) {
+            msg.className = 'lrs-msg err';
+            msg.textContent = pt
+              ? 'Falta carregar o ficheiro dados.js no GitHub (exporta na folha Google Sheets: menu Férias Lidl 2027 → opção 6).'
+              : 'Missing dados.js file on GitHub (export it from Google Sheets menu option 6).';
+            return;
+          }
+
+          const chave = derivarHash27('ID|LOURES2027|' + mec + '|' + pin).slice(0, 24);
+          const cipher = window.DADOS_ACESSO_27[chave];
+          const arr = desencriptarPerfil27(mec, pin, cipher);
+
+          if (!arr) {
+            msg.className = 'lrs-msg err';
+            msg.textContent = pt ? '❌ Nº Mecanográfico ou PIN incorreto.' : '❌ Incorrect Employee ID or PIN.';
+            return;
+          }
+
+          App.user = {
+            mec,
+            pin,
+            direito: Number(arr[0]) || 0,
+            temAniv: Number(arr[1]) === 1,
+            base: Number(arr[2]) || 0,
+            assid: Number(arr[3]) || 0,
+            trans: Number(arr[4]) || 0
+          };
+          App.sel = new Set();
+          App.aniv = '';
+          document.getElementById('inDataAniv').value = '';
+          document.getElementById('msgAniv').textContent = '';
+          document.getElementById('chkConfirmo').checked = false;
+          document.getElementById('msgSubmeter').className = 'lrs-msg';
+          document.getElementById('uiAvisoCal').textContent = '';
+          msg.className = 'lrs-msg';
+
+          document.getElementById('vistaLogin').style.display = 'none';
+          document.getElementById('vistaCalendario').style.display = 'block';
+          document.getElementById('btSair').style.display = 'inline-block';
+          document.getElementById('boxAniversario').style.display = App.user.temAniv ? 'flex' : 'none';
+          definirIdioma(App.lang);
+        });
+      } catch (erro) {
         msg.className = 'lrs-msg err';
-        msg.textContent = pt ? 'Preenche o Nº Mecanográfico e o PIN.' : 'Please enter your Employee ID and PIN.';
-        return;
+        msg.textContent = 'Erro ao validar acesso: ' + erro.message;
       }
-
-      const bt = document.getElementById('btEntrar');
-      bt.disabled = true;
-
-      carregarDadosJs(ok => {
-        bt.disabled = false;
-        if (!ok || !window.DADOS_ACESSO_27) {
-          msg.className = 'lrs-msg err';
-          msg.textContent = pt
-            ? 'Falta carregar o ficheiro dados.js no GitHub (menu Férias Lidl 2027 → opção 6 na folha Google Sheets).'
-            : 'Missing dados.js file on GitHub (export it from Google Sheets menu option 6).';
-          return;
-        }
-
-        const chave = derivarHash27('ID|LOURES2027|' + mec + '|' + pin).slice(0, 24);
-        const cipher = window.DADOS_ACESSO_27[chave];
-        const arr = desencriptarPerfil27(mec, pin, cipher);
-
-        if (!arr) {
-          msg.className = 'lrs-msg err';
-          msg.textContent = pt ? '❌ Nº Mecanográfico ou PIN incorreto.' : '❌ Incorrect Employee ID or PIN.';
-          return;
-        }
-
-        App.user = {
-          mec,
-          pin,
-          direito: Number(arr[0]) || 0,
-          temAniv: Number(arr[1]) === 1,
-          base: Number(arr[2]) || 0,
-          assid: Number(arr[3]) || 0,
-          trans: Number(arr[4]) || 0
-        };
-        App.sel = new Set();
-        App.aniv = '';
-        document.getElementById('inDataAniv').value = '';
-        document.getElementById('msgAniv').textContent = '';
-        document.getElementById('chkConfirmo').checked = false;
-        document.getElementById('msgSubmeter').className = 'lrs-msg';
-        document.getElementById('uiAvisoCal').textContent = '';
-        msg.className = 'lrs-msg';
-
-        document.getElementById('vistaLogin').style.display = 'none';
-        document.getElementById('vistaCalendario').style.display = 'block';
-        document.getElementById('btSair').style.display = 'inline-block';
-        document.getElementById('boxAniversario').style.display = App.user.temAniv ? 'flex' : 'none';
-        atualizarPainel();
-      });
     }
 
     function sairPortal() {
@@ -689,7 +704,7 @@
 
       document.getElementById('uiK1V').textContent = '#' + App.user.mec;
       const partes = [];
-      if (App.user.base) partes.push((pt ? 'Base: ' : 'Base: ') + App.user.base + 'd');
+      if (App.user.base) partes.push('Base: ' + App.user.base + 'd');
       if (App.user.assid) partes.push((pt ? 'Assid.: ' : 'Att.: ') + App.user.assid + 'd');
       if (App.user.trans) partes.push((pt ? 'Trans.: ' : 'Carry: ') + App.user.trans + 'd');
       document.getElementById('uiK1S').textContent = partes.length
@@ -770,13 +785,10 @@
     }
 
     function construirUrlForms(mec, pin, datasStr, anivStr) {
-      const baseLink = (window.LINK_FORMS_CONFIG && window.LINK_FORMS_CONFIG.indexOf('docs.google.com') !== -1)
-        ? window.LINK_FORMS_CONFIG
-        : LINK_FORMS_PREENCHIDO;
-      if (!baseLink || baseLink.indexOf('docs.google.com') === -1) return null;
+      const baseLink = obterLinkFormsBase();
+      if (!baseLink) return null;
 
       const linkLimpo = baseLink
-        .trim()
         .replace(/\/a\/[^/]+\/forms\//i, '/forms/')
         .replace(/\/forms\/u\/\d+\//i, '/forms/');
 
@@ -810,7 +822,7 @@
       const msg = document.getElementById('msgSubmeter');
       if (url === 'ERRO_PREFILL') {
         msg.className = 'lrs-msg err';
-        msg.textContent = 'O link configurado termina em /prefill ou /edit. No Google Forms clica em "Gerar link" -> "COPIAR LINK" para usar o link terminado em /viewform.';
+        msg.textContent = 'O link configurado termina em /prefill ou /edit. No Google Forms clica em "Gerar link" e "COPIAR LINK" para usar o endereço /viewform.';
         return;
       }
       msg.className = 'lrs-msg ok';
@@ -866,7 +878,7 @@
       const url = construirUrlForms(App.user.mec, App.user.pin, datas.join(','), anivEnviar);
       if (!url) {
         msg.className = 'lrs-msg err';
-        msg.textContent = 'Falta configurar LINK_FORMS_PREENCHIDO no index.html (ou na célula B5 da aba Config).';
+        msg.textContent = 'Falta colocar o link preenchido do Google Forms na célula B5 da aba Config (e exportar dados.js) ou no topo do index.html.';
         return;
       }
       abrirUrlComFallback(url);
@@ -884,7 +896,7 @@
       const url = construirUrlForms(App.user.mec, App.user.pin, 'APENAS_ANIVERSARIO', App.aniv);
       if (!url) {
         msg.className = 'lrs-msg err';
-        msg.textContent = 'Falta configurar LINK_FORMS_PREENCHIDO.';
+        msg.textContent = 'Falta colocar o link preenchido do Google Forms na célula B5 da aba Config (e exportar dados.js).';
         return;
       }
       abrirUrlComFallback(url);
