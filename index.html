@@ -298,7 +298,8 @@
       }
     };
 
-    function normalizarFeriados(lista) {
+   function normalizarFeriados(lista, anivOverride) {
+      const anivAtivo = (anivOverride !== undefined) ? anivOverride : App.aniv;
       const conj = new Set(lista);
       const livres = new Set();
       let libertado = null;
@@ -308,18 +309,16 @@
         const fers = ds.filter(d => Boolean(d.feriado));
         if (fers.length === 0) return;
 
+        const temAniv = (anivAtivo && anivAtivo >= sem.inicioIso && anivAtivo <= sem.fimIso) ? 1 : 0;
         const normaisMarcados = ds.filter(d => !d.feriado && conj.has(d.iso)).length;
         const fersMarcados = fers.filter(f => conj.has(f.iso));
 
-        // Se marcou 4 ou 5 dias normais (ou se normais + feriados pagos atingisse 5 = 0 dias trabalhados),
-        // trata-se de semana completa: os feriados passam sempre a 0 dias e 0 créditos.
-        if (normaisMarcados >= 4 || (fersMarcados.length > 0 && (normaisMarcados + fersMarcados.length) >= 5)) {
+        if ((normaisMarcados + temAniv) >= 4 || (fersMarcados.length > 0 && (normaisMarcados + temAniv + fersMarcados.length) >= 5)) {
           fers.forEach(f => {
             if (conj.has(f.iso)) { conj.delete(f.iso); libertado = f; }
             livres.add(f.iso);
           });
-        } else if (ds.length === 7 && fersMarcados.length === 0 && (normaisMarcados + fers.length) >= 5) {
-          // Mostra Fer 0d a verde (ex: 3 normais + 2 feriados), mas mantém clicável se a folga calhar num feriado
+        } else if (ds.length === 7 && fersMarcados.length === 0 && (normaisMarcados + temAniv + fers.length) >= 5) {
           fers.forEach(f => livres.add(f.iso));
         }
       });
@@ -328,6 +327,7 @@
     }
 
     function medirSequencia(datas) {
+      if (!datas || datas.length === 0) return 0;
       const setD = new Set(datas);
       const cheia = {};
       const bonusSem = {};
@@ -336,9 +336,10 @@
         const ds = App.dias.filter(d => d.iso >= sem.inicioIso && d.iso <= sem.fimIso);
         const ferias = ds.filter(d => setD.has(d.iso)).length;
         const ferLivres = ds.filter(d => Boolean(d.feriado) && !setD.has(d.iso)).length;
+        const temAniv = (App.aniv && App.aniv >= sem.inicioIso && App.aniv <= sem.fimIso) ? 1 : 0;
         const alvo = Math.min(5, ds.length);
-        cheia[sem.idx] = (ferias + ferLivres) >= alvo;
-        bonusSem[sem.idx] = cheia[sem.idx] ? Math.max(0, alvo - ferias) : 0;
+        cheia[sem.idx] = (ferias + ferLivres + temAniv) >= alvo;
+        bonusSem[sem.idx] = cheia[sem.idx] ? Math.max(0, alvo - ferias - temAniv) : 0;
       });
 
       const bonusRest = Object.assign({}, bonusSem);
@@ -346,8 +347,9 @@
 
       App.dias.forEach(d => {
         const m = setD.has(d.iso);
+        const isAniv = Boolean(App.aniv && d.iso === App.aniv);
         const fl = Boolean(d.feriado) && !m;
-        if (m || fl) {
+        if (m || isAniv || fl) {
           if (cur > 0 && ponte > 0) {
             if (ponte > ((ult !== null && cheia[ult] && cheia[d.semIdx]) ? 4 : 2)) {
               cur = 0;
@@ -356,7 +358,7 @@
           }
           ponte = 0;
           ult = d.semIdx;
-          if (m) {
+          if (m || isAniv) {
             cur++;
           } else if (fl && cheia[d.semIdx] && bonusRest[d.semIdx] > 0) {
             cur++;
@@ -400,12 +402,17 @@
 
       if (sem) {
         const diasSem = App.dias.filter(d => d.iso >= sem.inicioIso && d.iso <= sem.fimIso);
-        const maxSem = Math.min(5, diasSem.length);
+        const temAnivSem = (App.aniv && App.aniv >= sem.inicioIso && App.aniv <= sem.fimIso) ? 1 : 0;
+        const maxSem = Math.max(0, Math.min(5, diasSem.length) - temAnivSem);
         const qtdSem = n.datas.filter(x => x >= sem.inicioIso && x <= sem.fimIso).length;
         if (qtdSem > maxSem) {
-          document.getElementById('uiAvisoCal').textContent = pt
-            ? `Limite máximo de ${maxSem} dias de férias na semana ${sem.codigo} (2 folgas semanais).`
-            : `Maximum limit of ${maxSem} vacation days in week ${sem.codigo} (2 days off).`;
+          document.getElementById('uiAvisoCal').textContent = temAnivSem
+            ? (pt
+              ? `Limite de ${maxSem} dias de férias na semana ${sem.codigo} (já tens Dia de Aniversário 🎂 nesta semana).`
+              : `Maximum of ${maxSem} vacation days in week ${sem.codigo} (Birthday Leave 🎂 is in this week).`)
+            : (pt
+              ? `Limite máximo de ${maxSem} dias de férias na semana ${sem.codigo} (2 folgas semanais).`
+              : `Maximum limit of ${maxSem} vacation days in week ${sem.codigo} (2 days off).`);
           return;
         }
       }
@@ -418,20 +425,38 @@
     }
 
     function validarAnivLocal() {
-      const val = document.getElementById('inDataAniv').value.trim();
+      const inputEl = document.getElementById('inDataAniv');
+      const val = inputEl.value.trim();
       const pt = App.lang !== 'EN';
       const el = document.getElementById('msgAniv');
       if (!val) { App.aniv = ''; el.textContent = ''; atualizarPainel(); return true; }
+
       if (!App.mapa[val] || App.mapa[val].feriado) {
         el.style.color = '#991B1B';
         el.textContent = pt ? 'O aniversário não pode coincidir com um feriado de 2027.' : 'Birthday cannot fall on a 2027 holiday.';
-        App.aniv = ''; atualizarPainel(); return false;
+        App.aniv = ''; inputEl.value = ''; atualizarPainel(); return false;
       }
       if (App.sel.has(val)) {
         el.style.color = '#991B1B';
         el.textContent = pt ? 'Desmarca primeiro esse dia das férias.' : 'Unselect that vacation day first.';
-        App.aniv = ''; atualizarPainel(); return false;
+        App.aniv = ''; inputEl.value = ''; atualizarPainel(); return false;
       }
+
+      const sem = App.semanas.find(s => val >= s.inicioIso && val <= s.fimIso);
+      if (sem) {
+        const diasSem = App.dias.filter(d => d.iso >= sem.inicioIso && d.iso <= sem.fimIso);
+        const maxComAniv = Math.max(0, Math.min(5, diasSem.length) - 1);
+        const simNorm = normalizarFeriados(Array.from(App.sel), val);
+        const qtdNaSem = simNorm.datas.filter(x => x >= sem.inicioIso && x <= sem.fimIso).length;
+        if (qtdNaSem > maxComAniv) {
+          el.style.color = '#991B1B';
+          el.textContent = pt
+            ? `A semana ${sem.codigo} já tem ${qtdNaSem} dias de férias. Desmarca 1 dia nessa semana primeiro (máx. ${maxComAniv} dias + aniversário).`
+            : `Week ${sem.codigo} already has ${qtdNaSem} vacation days. Unselect 1 day in that week first (max ${maxComAniv} days + birthday).`;
+          App.aniv = ''; inputEl.value = ''; atualizarPainel(); return false;
+        }
+      }
+
       App.aniv = val;
       el.style.color = '#166534';
       el.textContent = pt ? `🎂 Reservado no calendário: ${val}` : `🎂 Marked on calendar: ${val}`;
