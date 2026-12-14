@@ -33,10 +33,15 @@
     .lrs-bt-vd { background: var(--lrs-green); color: #FFF; border-color: var(--lrs-green); }
 
     .lrs-wrap { max-width: 1360px; margin: 16px auto; padding: 0 14px 42px; }
+    .lrs-login-card {
+      max-width: 430px; margin: 36px auto; background: #FFF; border: 1px solid #E2E8F0;
+      border-top: 5px solid var(--lrs-blue); border-radius: 10px; padding: 22px;
+      box-shadow: 0 4px 14px rgba(15,23,42,0.07);
+    }
     .lrs-box { background: #FFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 15px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(15,23,42,0.05); }
-    .lrs-id-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; align-items: end; }
+    .lrs-fld { margin-bottom: 13px; }
     .lrs-fld label { display: block; font-weight: 700; font-size: 12px; margin-bottom: 4px; color: var(--lrs-navy); }
-    .lrs-inp { width: 100%; padding: 9px 11px; border: 1px solid var(--lrs-line); border-radius: 6px; font-size: 15px; }
+    .lrs-inp { width: 100%; padding: 10px 12px; border: 1px solid var(--lrs-line); border-radius: 6px; font-size: 15px; }
     .lrs-mask { -webkit-text-security: disc; letter-spacing: 3px; }
 
     .lrs-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 11px; margin-bottom: 14px; }
@@ -51,7 +56,7 @@
     .lrs-bday {
       background: #EFF6FF; border: 1px solid #BFDBFE; border-left: 5px solid var(--lrs-aniv);
       border-radius: 10px; padding: 13px; margin-bottom: 14px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
     .lrs-leg { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .lrs-tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; border: 1px solid rgba(0,0,0,0.1); }
@@ -60,7 +65,7 @@
     .c1 { background: #FEF9C3; color: #713F12; }
     .c-fer { background: #F1F5F9; color: #334155; border: 1.5px dashed #475569; }
     .c-flivre { background: #DCFCE7; color: #166534; border: 1.5px solid #16A34A; }
-    .c-aniv { background: #DBEAFE; color: #1E40AF; border: 1.5px solid var(--lrs-aniv); }
+    .c-aniv { background: #2563EB; color: #FFFFFF; border: 1.5px solid #1E3A8A; }
 
     .lrs-cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(282px, 1fr)); gap: 13px; }
     .lrs-mes { border: 1px solid #E2E8F0; border-radius: 8px; overflow: hidden; background: #FFF; }
@@ -76,7 +81,7 @@
     .lrs-is-fer { border: 2px dashed #475569 !important; }
     .lrs-is-flivre { background: #DCFCE7 !important; color: #166534 !important; border: 2px solid #16A34A !important; font-weight: 800; }
     .lrs-is-sel { outline: 3px solid var(--lrs-navy); outline-offset: -2px; box-shadow: inset 0 0 0 2px var(--lrs-yellow); font-weight: 900; }
-    .lrs-is-aniv { background: #DBEAFE !important; color: #1E40AF !important; outline: 2px solid var(--lrs-aniv); font-weight: 800; }
+    .lrs-is-aniv { background: #2563EB !important; color: #FFFFFF !important; outline: 3px solid #1E3A8A; box-shadow: inset 0 0 0 1.5px #FFF000; font-weight: 900; }
 
     .lrs-msg { margin-top: 10px; padding: 11px 13px; border-radius: 6px; font-weight: 600; display: none; }
     .lrs-msg.ok { display: block; background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
@@ -104,93 +109,104 @@
     <div class="lrs-nav">
       <button class="lrs-bt lrs-bt-lang ativo" id="btPT" onclick="definirIdioma('PT')">🇵🇹 PT</button>
       <button class="lrs-bt lrs-bt-lang" id="btEN" onclick="definirIdioma('EN')">🇬🇧 EN</button>
+      <button class="lrs-bt" id="btSair" style="display:none;" onclick="sairPortal()">Sair</button>
     </div>
   </header>
 
   <main class="lrs-wrap">
 
-    <section class="lrs-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="alternarRegras()">
-        <strong id="uiTitRegras"></strong>
-        <span id="uiSetaRegras">▼</span>
+    <!-- ECRÃ 1: LOGIN OBRIGATÓRIO -->
+    <section id="vistaLogin" class="lrs-login-card">
+      <h2 id="uiTitLogin" style="margin:0 0 6px; color:var(--lrs-navy); font-size:19px;"></h2>
+      <p id="uiSubLogin" style="margin:0 0 16px; color:var(--lrs-sub); font-size:13px;"></p>
+      <div class="lrs-fld">
+        <label id="lblMec" for="inMec"></label>
+        <input class="lrs-inp" id="inMec" type="text" inputmode="numeric" placeholder="Ex: 10452" autocomplete="off">
       </div>
-      <div id="uiCorpoRegras" style="margin-top:10px; padding-top:10px; border-top:1px solid #E2E8F0; font-size:13px;"></div>
+      <div class="lrs-fld">
+        <label id="lblPin" for="inPin"></label>
+        <input class="lrs-inp lrs-mask" id="inPin" type="text" inputmode="numeric" maxlength="10" placeholder="••••" autocomplete="off">
+      </div>
+      <button class="lrs-bt lrs-bt-az" id="btEntrar" style="width:100%; padding:11px; font-size:15px;" onclick="entrarPortal()"></button>
+      <div id="msgLogin" class="lrs-msg"></div>
     </section>
 
-    <section class="lrs-box">
-      <div class="lrs-id-grid">
-        <div class="lrs-fld">
-          <label id="lblMec" for="inMec"></label>
-          <input class="lrs-inp" id="inMec" type="text" inputmode="numeric" placeholder="Ex: 10452" oninput="atualizarPainel()">
-        </div>
-        <div class="lrs-fld">
-          <label id="lblPin" for="inPin"></label>
-          <input class="lrs-inp lrs-mask" id="inPin" type="text" inputmode="numeric" maxlength="8" placeholder="••••">
-        </div>
-        <div class="lrs-fld">
-          <label id="lblDireito" for="inDireito"></label>
-          <input class="lrs-inp" id="inDireito" type="number" min="1" max="45" value="25" oninput="atualizarPainel()">
-        </div>
-      </div>
-    </section>
+    <!-- ECRÃ 2: CALENDÁRIO PERSONALIZADO DO COLABORADOR -->
+    <div id="vistaCalendario" style="display:none;">
 
-    <div class="lrs-kpis">
-      <div class="lrs-kpi am" id="cardDias">
-        <div class="lrs-kpi-t" id="uiK2T"></div>
-        <div class="lrs-kpi-v" id="uiK2V">0 / 25</div>
-        <div class="lrs-kpi-s" id="uiK2S"></div>
-      </div>
-      <div class="lrs-kpi">
-        <div class="lrs-kpi-t" id="uiK3T"></div>
-        <div class="lrs-kpi-v" id="uiK3V">0</div>
-        <div class="lrs-kpi-s" id="uiK3S"></div>
-      </div>
-      <div class="lrs-kpi vm" id="cardSeq">
-        <div class="lrs-kpi-t" id="uiK4T"></div>
-        <div class="lrs-kpi-v" id="uiK4V">0 dias</div>
-        <div class="lrs-kpi-s" id="uiK4S"></div>
-      </div>
-    </div>
+      <section class="lrs-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="alternarRegras()">
+          <strong id="uiTitRegras"></strong>
+          <span id="uiSetaRegras">▼</span>
+        </div>
+        <div id="uiCorpoRegras" style="margin-top:10px; padding-top:10px; border-top:1px solid #E2E8F0; font-size:13px;"></div>
+      </section>
 
-    <div class="lrs-bday">
-      <div>
-        <strong id="uiAnivT" style="color:#1E40AF;"></strong>
-        <div id="uiAnivD" style="font-size:12px; color:#1E3A8A; margin-top:2px;"></div>
-        <div id="msgAniv" style="font-size:12px; font-weight:700; margin-top:4px;"></div>
+      <div class="lrs-kpis">
+        <div class="lrs-kpi">
+          <div class="lrs-kpi-t" id="uiK1T"></div>
+          <div class="lrs-kpi-v" id="uiK1V">-</div>
+          <div class="lrs-kpi-s" id="uiK1S"></div>
+        </div>
+        <div class="lrs-kpi am" id="cardDias">
+          <div class="lrs-kpi-t" id="uiK2T"></div>
+          <div class="lrs-kpi-v" id="uiK2V">0 / 0</div>
+          <div class="lrs-kpi-s" id="uiK2S"></div>
+        </div>
+        <div class="lrs-kpi">
+          <div class="lrs-kpi-t" id="uiK3T"></div>
+          <div class="lrs-kpi-v" id="uiK3V">0</div>
+          <div class="lrs-kpi-s" id="uiK3S"></div>
+        </div>
+        <div class="lrs-kpi vm" id="cardSeq">
+          <div class="lrs-kpi-t" id="uiK4T"></div>
+          <div class="lrs-kpi-v" id="uiK4V">0 dias</div>
+          <div class="lrs-kpi-s" id="uiK4S"></div>
+        </div>
       </div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <input class="lrs-inp" type="date" id="inDataAniv" min="2027-01-01" max="2027-12-31" style="width:auto;" onchange="validarAnivLocal()">
-        <button class="lrs-bt lrs-bt-az" id="btSoAniv" onclick="enviarApenasAniversario()"></button>
-      </div>
-    </div>
 
-    <section class="lrs-box">
-      <div class="lrs-leg">
-        <div id="uiLegenda" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      <div class="lrs-bday" id="boxAniversario">
+        <div>
+          <strong id="uiAnivT" style="color:#1E40AF;"></strong>
+          <div id="uiAnivD" style="font-size:12px; color:#1E3A8A; margin-top:2px;"></div>
+          <div id="msgAniv" style="font-size:12px; font-weight:700; margin-top:4px;"></div>
+        </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <small id="uiAvisoCal" style="color:var(--lrs-blue); font-weight:700;"></small>
-          <button class="lrs-bt" id="btLimparCal" onclick="limparSelecao()"></button>
+          <input class="lrs-inp" type="date" id="inDataAniv" min="2027-01-01" max="2027-12-31" style="width:auto;" onchange="validarAnivLocal()">
+          <button class="lrs-bt lrs-bt-az" id="btSoAniv" onclick="enviarApenasAniversario()"></button>
         </div>
       </div>
-      <div class="lrs-cal" id="grelhaMeses"></div>
-    </section>
 
-    <section class="lrs-box">
-      <label style="display:flex; gap:9px; align-items:flex-start; cursor:pointer; font-weight:600;">
-        <input type="checkbox" id="chkConfirmo" style="margin-top:3px; transform:scale(1.2);">
-        <span id="uiTxtConfirmo"></span>
-      </label>
-      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-        <button class="lrs-bt lrs-bt-vd" style="padding:11px 22px; font-size:15px;" id="btSubmeter" onclick="submeterViaForms()"></button>
-      </div>
-      <div id="msgSubmeter" class="lrs-msg"></div>
-    </section>
+      <section class="lrs-box">
+        <div class="lrs-leg">
+          <div id="uiLegenda" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <small id="uiAvisoCal" style="color:var(--lrs-red); font-weight:700;"></small>
+            <button class="lrs-bt" id="btLimparCal" onclick="limparSelecao()"></button>
+          </div>
+        </div>
+        <div class="lrs-cal" id="grelhaMeses"></div>
+      </section>
+
+      <section class="lrs-box">
+        <label style="display:flex; gap:9px; align-items:flex-start; cursor:pointer; font-weight:600;">
+          <input type="checkbox" id="chkConfirmo" style="margin-top:3px; transform:scale(1.2);">
+          <span id="uiTxtConfirmo"></span>
+        </label>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button class="lrs-bt lrs-bt-vd" style="padding:11px 22px; font-size:15px;" id="btSubmeter" onclick="submeterViaForms()"></button>
+        </div>
+        <div id="msgSubmeter" class="lrs-msg"></div>
+      </section>
+
+    </div>
 
   </main>
 
   <script>
-    // 1. COLE AQUI O LINK PREENCHIDO ("Obter link preenchido") DO SEU GOOGLE FORMS CORPORATIVO:
-    const LINK_FORMS_PREENCHIDO = 'https://docs.google.com/forms/d/e/1FAIpQLSe30t9S5y5kLfdD6cG1fTTN6sts3F_vqNPYEVIP3FkW7ScDZg/viewform?usp=pp_url&entry.795419927=MEC_AQUI&entry.185701814=PIN_AQUI&entry.599031566=DATAS_AQUI&entry.2091551127=ANIV_AQUI';
+    // 1. COLE AQUI O LINK PREENCHIDO ("/viewform?usp=pp_url...") DO SEU GOOGLE FORMS (ou coloque-o em Config!B5 na folha):
+    const LINK_FORMS_PREENCHIDO = 'https://docs.google.com/forms/d/e/1FAIpQLSe30t9S5y5kLfdD6cG1fTTN6sts3F_vqNPYEVIP3FkW7ScDZg/viewform?usp=pp_url&entry.795419927=MEC_AQUI&entry.185701814=PIN_AQUI&entry.599031566=DATAS_AQUI&entry.2091551127=ANIV_AQUI
+';
 
     const FERIADOS_2027 = {
       '2027-01-01': 'Ano Novo',
@@ -223,7 +239,98 @@
       return 1;
     }
 
-    const App = { lang: 'PT', regrasAbertas: true, dias: [], mapa: {}, semanas: [], sel: new Set(), aniv: '' };
+    /* ==================== DESENCRIPTAÇÃO LOCAL SHA-256 ==================== */
+    function sha256Hex(str) {
+      const K = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ];
+      const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+      const utf8 = unescape(encodeURIComponent(String(str)));
+      const bytes = [];
+      for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+      const bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while ((bytes.length % 64) !== 56) bytes.push(0);
+      const hi = Math.floor(bitLen / 0x100000000);
+      const lo = bitLen >>> 0;
+      bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
+      bytes.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+
+      let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+      let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+      const W = new Array(64);
+
+      for (let p = 0; p < bytes.length; p += 64) {
+        for (let t = 0; t < 16; t++) {
+          const idx = p + t * 4;
+          W[t] = (bytes[idx] << 24) | (bytes[idx + 1] << 16) | (bytes[idx + 2] << 8) | bytes[idx + 3];
+        }
+        for (let t = 16; t < 64; t++) {
+          const s0 = rotr(W[t - 15], 7) ^ rotr(W[t - 15], 18) ^ (W[t - 15] >>> 3);
+          const s1 = rotr(W[t - 2], 17) ^ rotr(W[t - 2], 19) ^ (W[t - 2] >>> 10);
+          W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+        }
+        let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+        for (let t = 0; t < 64; t++) {
+          const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+          const ch = (e & f) ^ ((~e) & g);
+          const temp1 = (h + S1 + ch + K[t] + W[t]) | 0;
+          const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) | 0;
+          h = g; g = f; f = e; e = (d + temp1) | 0; d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+        }
+        h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+        h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+      }
+
+      return [h0, h1, h2, h3, h4, h5, h6, h7]
+        .map(v => (v >>> 0).toString(16).padStart(8, '0'))
+        .join('');
+    }
+
+    function derivarHash27(texto) {
+      let h = sha256Hex(texto);
+      for (let i = 0; i < 200; i++) {
+        h = sha256Hex(h + '|' + texto + '|' + i);
+      }
+      return h;
+    }
+
+    function desencriptarPerfil27(mec, pin, cipherHex) {
+      if (!cipherHex || cipherHex.length % 2 !== 0) return null;
+      const maskHex = derivarHash27('MASK|LOURES2027|' + mec + '|' + pin);
+      let json = '';
+      for (let i = 0; i < cipherHex.length / 2; i++) {
+        const cByte = parseInt(cipherHex.substr(i * 2, 2), 16);
+        const mByte = parseInt(maskHex.substr((i % 32) * 2, 2), 16);
+        json += String.fromCharCode(cByte ^ mByte);
+      }
+      try {
+        const arr = JSON.parse(json);
+        return (Array.isArray(arr) && arr.length >= 2) ? arr : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function carregarDadosJs(cb) {
+      if (window.DADOS_ACESSO_27) { cb(true); return; }
+      const s = document.createElement('script');
+      s.src = './dados.js?v=' + Date.now();
+      s.onload = () => cb(Boolean(window.DADOS_ACESSO_27));
+      s.onerror = () => cb(false);
+      document.head.appendChild(s);
+    }
+
+    const App = { lang: 'PT', regrasAbertas: true, dias: [], mapa: {}, semanas: [], sel: new Set(), aniv: '', user: null };
 
     (function inicializarCalendario2027() {
       let semIdx = 0;
@@ -243,30 +350,34 @@
         }
       }
       App.semanas = Object.values(semMap).sort((a, b) => a.idx - b.idx);
+      carregarDadosJs(() => {});
     })();
 
     const TXT = {
       PT: {
         titulo: 'Portal de Planeamento de Férias 2027',
         sub: 'Entreposto de Loures',
+        sair: 'Sair',
+        titLogin: 'Acesso do Colaborador',
+        subLogin: 'Introduz o teu Nº Mecanográfico e PIN para carregar automaticamente os teus dias de férias.',
+        lblMec: 'Nº Mecanográfico',
+        lblPin: 'Código PIN Individual',
+        btEntrar: 'Entrar no Calendário',
         titRegras: 'ℹ️ Regras de Créditos e Feriados (Clica para mostrar/ocultar)',
         regrasHtml:
           '• <b>Créditos por dia:</b> Época alta = <b>3 créd.</b> (vermelho), intermédia = <b>2 créd.</b> (laranja), restante ano = <b>1 créd.</b> (amarelo).<br>' +
           '• <b>Regra dos Feriados:</b> Se marcares apenas dias soltos numa semana com feriado, <b>podes clicar no feriado</b> para gastar 1 dia de férias (e respetivos créditos) e garantir folga nesse dia. Se marcares <b>todos os restantes dias de trabalho da semana</b> (semana completa), o feriado passa automaticamente a <b>0 dias gastos e 0 créditos</b> (a verde).<br>' +
           '• <b>Bloco mínimo obrigatório:</b> Pelo menos <b>10 dias úteis consecutivos</b> num bloco (folgas e feriados em semana completa não quebram a sequência).<br>' +
           '• <b>🎂 Dia de Aniversário:</b> 0 créditos, escolha direta (não desconta nas férias nem requer validação da chefia).',
-        lblMec: '1. Nº Mecanográfico',
-        lblPin: '2. Código PIN Individual',
-        lblDireito: '3. Total de Dias de Férias a Marcar (ex: 22 a 25)',
+        k1T: 'Colaborador Autenticado',
         k2T: 'Dias de Férias Selecionados',
-        k2S: 'Marca exatamente o teu total de dias',
         k3T: 'Créditos Estimados do Pedido',
         k4T: 'Maior Bloco Consecutivo',
-        anivT: '🎂 Dia de Aniversário (0 Créditos — Opcional / Escolha Direta)',
-        anivD: 'É enviado automaticamente junto com as férias, ou podes enviar já isoladamente.',
+        anivT: '🎂 Dia de Aniversário (0 Créditos — Dia Extra / Escolha Direta)',
+        anivD: 'Não desconta nos teus dias de férias, conta para o bloco de 10 dias seguidos e limita essa semana a 4 dias de férias.',
         btSoAniv: 'Enviar Só Aniversário',
         btLimpar: 'Limpar Férias',
-        confirmo: 'Confirmo os meus dias de férias para 2027. Na página seguinte do Formulário Oficial, basta clicar em "Enviar" para concluir.',
+        confirmo: 'Confirmo os meus dias de férias para 2027. Na janela seguinte do Formulário Oficial, não alteres nenhum campo e clica apenas em "Enviar".',
         btSubmeter: 'Continuar e Enviar no Formulário Oficial ➔',
         leg3: '3 Créd.', leg2: '2 Créd.', leg1: '1 Créd.',
         legFer: 'Feriado (clicável em semana parcial)', legLivre: 'Feriado 0d (semana completa)', legAniv: '🎂 Aniversário'
@@ -274,31 +385,106 @@
       EN: {
         titulo: '2027 Vacation Planning Portal',
         sub: 'Loures Warehouse',
+        sair: 'Logout',
+        titLogin: 'Employee Login',
+        subLogin: 'Enter your Employee ID and PIN to automatically load your vacation entitlement.',
+        lblMec: 'Employee ID (Mec)',
+        lblPin: 'Personal PIN Code',
+        btEntrar: 'Open Calendar',
         titRegras: 'ℹ️ Credit & Holiday Rules (Click to show/hide)',
         regrasHtml:
           '• <b>Daily credits:</b> Peak = <b>3 cr.</b> (red), mid = <b>2 cr.</b> (orange), rest of the year = <b>1 cr.</b> (yellow).<br>' +
           '• <b>Holiday Rule:</b> If you only select individual days in a week with a holiday, you <b>can click the holiday</b> to spend 1 vacation day (and its credits) to ensure the day off. If you select <b>all remaining working days of the week</b> (full week), the holiday automatically switches to <b>0 days spent and 0 credits</b> (green).<br>' +
           '• <b>Mandatory minimum block:</b> At least <b>10 consecutive working days</b> in one block (days off and holidays in a full week do not break the sequence).<br>' +
           '• <b>🎂 Birthday Leave:</b> 0 credits, direct choice (does not deduct from vacation days or require manager approval).',
-        lblMec: '1. Employee ID (Mec)',
-        lblPin: '2. Personal PIN Code',
-        lblDireito: '3. Total Vacation Days to Select (e.g. 22 to 25)',
+        k1T: 'Authenticated Employee',
         k2T: 'Selected Vacation Days',
-        k2S: 'Select your exact vacation entitlement',
         k3T: 'Estimated Request Credits',
         k4T: 'Longest Consecutive Block',
-        anivT: '🎂 Birthday Leave (0 Credits — Optional / Direct Choice)',
-        anivD: 'Sent automatically with your vacation, or click to submit only your birthday now.',
+        anivT: '🎂 Birthday Leave (0 Credits — Extra Day / Direct Choice)',
+        anivD: 'Does not deduct from vacation days, counts towards the 10 consecutive days, and caps that week at 4 vacation days.',
         btSoAniv: 'Send Birthday Only',
         btLimpar: 'Clear Selection',
-        confirmo: 'I confirm my 2027 vacation dates. On the next Official Form screen, tap "Submit" to finish.',
+        confirmo: 'I confirm my 2027 vacation dates. On the next Official Form screen, do not edit any fields and simply tap "Submit".',
         btSubmeter: 'Continue & Submit on Official Form ➔',
         leg3: '3 Cr.', leg2: '2 Cr.', leg1: '1 Cr.',
         legFer: 'Holiday (selectable on partial week)', legLivre: 'Holiday 0d (full week)', legAniv: '🎂 Birthday'
       }
     };
 
-   function normalizarFeriados(lista, anivOverride) {
+    function entrarPortal() {
+      const pt = App.lang !== 'EN';
+      const mec = document.getElementById('inMec').value.trim();
+      const pin = document.getElementById('inPin').value.trim();
+      const msg = document.getElementById('msgLogin');
+
+      if (!mec || !pin) {
+        msg.className = 'lrs-msg err';
+        msg.textContent = pt ? 'Preenche o Nº Mecanográfico e o PIN.' : 'Please enter your Employee ID and PIN.';
+        return;
+      }
+
+      const bt = document.getElementById('btEntrar');
+      bt.disabled = true;
+
+      carregarDadosJs(ok => {
+        bt.disabled = false;
+        if (!ok || !window.DADOS_ACESSO_27) {
+          msg.className = 'lrs-msg err';
+          msg.textContent = pt
+            ? 'Falta carregar o ficheiro dados.js no GitHub (menu Férias Lidl 2027 → opção 6 na folha Google Sheets).'
+            : 'Missing dados.js file on GitHub (export it from Google Sheets menu option 6).';
+          return;
+        }
+
+        const chave = derivarHash27('ID|LOURES2027|' + mec + '|' + pin).slice(0, 24);
+        const cipher = window.DADOS_ACESSO_27[chave];
+        const arr = desencriptarPerfil27(mec, pin, cipher);
+
+        if (!arr) {
+          msg.className = 'lrs-msg err';
+          msg.textContent = pt ? '❌ Nº Mecanográfico ou PIN incorreto.' : '❌ Incorrect Employee ID or PIN.';
+          return;
+        }
+
+        App.user = {
+          mec,
+          pin,
+          direito: Number(arr[0]) || 0,
+          temAniv: Number(arr[1]) === 1,
+          base: Number(arr[2]) || 0,
+          assid: Number(arr[3]) || 0,
+          trans: Number(arr[4]) || 0
+        };
+        App.sel = new Set();
+        App.aniv = '';
+        document.getElementById('inDataAniv').value = '';
+        document.getElementById('msgAniv').textContent = '';
+        document.getElementById('chkConfirmo').checked = false;
+        document.getElementById('msgSubmeter').className = 'lrs-msg';
+        document.getElementById('uiAvisoCal').textContent = '';
+        msg.className = 'lrs-msg';
+
+        document.getElementById('vistaLogin').style.display = 'none';
+        document.getElementById('vistaCalendario').style.display = 'block';
+        document.getElementById('btSair').style.display = 'inline-block';
+        document.getElementById('boxAniversario').style.display = App.user.temAniv ? 'flex' : 'none';
+        atualizarPainel();
+      });
+    }
+
+    function sairPortal() {
+      App.user = null;
+      App.sel = new Set();
+      App.aniv = '';
+      document.getElementById('inPin').value = '';
+      document.getElementById('vistaCalendario').style.display = 'none';
+      document.getElementById('vistaLogin').style.display = 'block';
+      document.getElementById('btSair').style.display = 'none';
+      document.getElementById('inMec').focus();
+    }
+
+    function normalizarFeriados(lista, anivOverride) {
       const anivAtivo = (anivOverride !== undefined) ? anivOverride : App.aniv;
       const conj = new Set(lista);
       const livres = new Set();
@@ -327,7 +513,7 @@
     }
 
     function medirSequencia(datas) {
-      const aniv = App.aniv || '';
+      const aniv = (App.user && App.user.temAniv) ? (App.aniv || '') : '';
       const setD = new Set(datas || []);
       if (setD.size === 0 && !aniv) return 0;
 
@@ -380,9 +566,12 @@
     }
 
     function clicarDia(iso) {
+      if (!App.user) return;
       const pt = App.lang !== 'EN';
+      const avisoEl = document.getElementById('uiAvisoCal');
+
       if (App.aniv && iso === App.aniv) {
-        document.getElementById('uiAvisoCal').textContent = pt ? 'Data reservada como Aniversário (🎂).' : 'Date reserved as Birthday (🎂).';
+        avisoEl.textContent = pt ? 'Data reservada como Dia de Aniversário (🎂).' : 'Date reserved as Birthday Leave (🎂).';
         return;
       }
 
@@ -390,7 +579,7 @@
       if (tentativa.has(iso)) {
         tentativa.delete(iso);
         App.sel = new Set(normalizarFeriados(Array.from(tentativa)).datas);
-        document.getElementById('uiAvisoCal').textContent = '';
+        avisoEl.textContent = '';
         atualizarPainel();
         return;
       }
@@ -401,7 +590,7 @@
       const sem = App.semanas.find(s => iso >= s.inicioIso && iso <= s.fimIso);
 
       if (dObj && dObj.feriado && !n.datas.includes(iso)) {
-        document.getElementById('uiAvisoCal').textContent = pt
+        avisoEl.textContent = pt
           ? `Semana completa: ${dObj.feriado} já está incluído a 0 dias e 0 créditos.`
           : `Full week: ${dObj.feriado} is already included at 0 days and 0 credits.`;
         return;
@@ -413,9 +602,9 @@
         const maxSem = Math.max(0, Math.min(5, diasSem.length) - temAnivSem);
         const qtdSem = n.datas.filter(x => x >= sem.inicioIso && x <= sem.fimIso).length;
         if (qtdSem > maxSem) {
-          document.getElementById('uiAvisoCal').textContent = temAnivSem
+          avisoEl.textContent = temAnivSem
             ? (pt
-              ? `Limite de ${maxSem} dias de férias na semana ${sem.codigo} (já tens Dia de Aniversário 🎂 nesta semana).`
+              ? `Limite de ${maxSem} dias de férias na semana ${sem.codigo} (já tens Aniversário 🎂 nesta semana).`
               : `Maximum of ${maxSem} vacation days in week ${sem.codigo} (Birthday Leave 🎂 is in this week).`)
             : (pt
               ? `Limite máximo de ${maxSem} dias de férias na semana ${sem.codigo} (2 folgas semanais).`
@@ -424,18 +613,31 @@
         }
       }
 
+      if (n.datas.length > App.user.direito) {
+        avisoEl.textContent = pt
+          ? `⚠️ Já atingiste o teu limite de ${App.user.direito} dias de férias. Desmarca outro dia primeiro.`
+          : `⚠️ You already reached your limit of ${App.user.direito} vacation days. Unselect another day first.`;
+        return;
+      }
+
       App.sel = new Set(n.datas);
-      document.getElementById('uiAvisoCal').textContent = n.libertado
-        ? (pt ? `Semana completa: ${n.libertado.feriado} passou a 0 dias e 0 créditos!` : `Full week: ${n.libertado.feriado} is now 0 days & 0 credits!`)
+      avisoEl.style.color = n.libertado ? 'var(--lrs-green)' : 'var(--lrs-red)';
+      avisoEl.textContent = n.libertado
+        ? (pt ? `✔ Semana completa: ${n.libertado.feriado} passou a 0 dias e 0 créditos!` : `✔ Full week: ${n.libertado.feriado} is now 0 days & 0 credits!`)
         : '';
+      if (!n.libertado) avisoEl.style.color = 'var(--lrs-red)';
       atualizarPainel();
     }
 
     function validarAnivLocal() {
       const inputEl = document.getElementById('inDataAniv');
+      const el = document.getElementById('msgAniv');
+      if (!App.user || !App.user.temAniv) {
+        App.aniv = ''; inputEl.value = ''; el.textContent = ''; return true;
+      }
+
       const val = inputEl.value.trim();
       const pt = App.lang !== 'EN';
-      const el = document.getElementById('msgAniv');
       if (!val) { App.aniv = ''; el.textContent = ''; atualizarPainel(); return true; }
 
       if (!App.mapa[val] || App.mapa[val].feriado) {
@@ -472,21 +674,33 @@
     }
 
     function atualizarPainel() {
+      if (!App.user) {
+        desenharMeses({ datas: [], livres: new Set() });
+        return;
+      }
       const pt = App.lang !== 'EN';
-      const direito = Math.max(1, Number(document.getElementById('inDireito').value) || 25);
+      const direito = App.user.direito;
+      const minBloco = Math.min(10, direito);
       const n = normalizarFeriados(Array.from(App.sel));
       App.sel = new Set(n.datas);
       const qtd = n.datas.length;
       const creds = n.datas.reduce((s, iso) => s + (App.mapa[iso] ? App.mapa[iso].creditos : 0), 0);
       const seq = medirSequencia(n.datas);
 
+      document.getElementById('uiK1V').textContent = '#' + App.user.mec;
+      const partes = [];
+      if (App.user.base) partes.push((pt ? 'Base: ' : 'Base: ') + App.user.base + 'd');
+      if (App.user.assid) partes.push((pt ? 'Assid.: ' : 'Att.: ') + App.user.assid + 'd');
+      if (App.user.trans) partes.push((pt ? 'Trans.: ' : 'Carry: ') + App.user.trans + 'd');
+      document.getElementById('uiK1S').textContent = partes.length
+        ? partes.join(' · ')
+        : (pt ? `Direito total: ${direito} dias` : `Total entitlement: ${direito} days`);
+
       document.getElementById('uiK2V').textContent = `${qtd} / ${direito}`;
-      document.getElementById('cardDias').className = 'lrs-kpi ' + (qtd === direito ? 'vd' : (qtd > direito ? 'vm' : 'am'));
+      document.getElementById('cardDias').className = 'lrs-kpi ' + (qtd === direito ? 'vd' : 'am');
       document.getElementById('uiK2S').textContent = qtd === direito
         ? (pt ? '✔ Total de dias de férias completo' : '✔ Exact vacation entitlement selected')
-        : (qtd < direito
-          ? (pt ? `Faltam marcar ${direito - qtd} dia(s) (aniversário é extra)` : `${direito - qtd} more day(s) required (birthday is extra)`)
-          : (pt ? `⚠️ Excedeste em ${qtd - direito} dia(s) — desmarca para submeter` : `⚠️ Exceeded by ${qtd - direito} day(s) — unselect to submit`));
+        : (pt ? `Faltam marcar ${direito - qtd} dia(s)` : `${direito - qtd} more day(s) required`);
 
       document.getElementById('uiK3V').textContent = creds;
       document.getElementById('uiK3S').textContent = n.livres.size > 0
@@ -494,10 +708,13 @@
         : (pt ? 'Soma dos dias marcados' : 'Sum of selected days');
 
       document.getElementById('uiK4V').textContent = `${seq} ${pt ? 'dias' : 'days'}`;
-      document.getElementById('uiK4S').textContent = App.aniv
-        ? (pt ? 'Mínimo: 10 dias seguidos (🎂 incluído se junto)' : 'Min: 10 consecutive days (🎂 included if adjacent)')
-        : (pt ? 'Mínimo obrigatório: 10 dias (🎂 conta se junto)' : 'Mandatory min: 10 days (🎂 counts if adjacent)');
-      document.getElementById('cardSeq').className = 'lrs-kpi ' + (seq >= 10 ? 'vd' : 'vm');
+      document.getElementById('uiK4S').textContent = App.user.temAniv
+        ? (pt ? `Mínimo: ${minBloco} dias seguidos (🎂 conta se junto)` : `Min: ${minBloco} consecutive days (🎂 counts if adjacent)`)
+        : (pt ? `Mínimo obrigatório: ${minBloco} dias seguidos` : `Mandatory minimum: ${minBloco} consecutive days`);
+      document.getElementById('cardSeq').className = 'lrs-kpi ' + (seq >= minBloco ? 'vd' : 'vm');
+
+      const pronto = (qtd === direito && seq >= minBloco);
+      document.getElementById('btSubmeter').style.opacity = pronto ? '1' : '0.6';
 
       desenharMeses(n);
     }
@@ -530,7 +747,7 @@
           const cel = document.createElement('div');
           const cls = ['lrs-dia', 'c' + d.creditos];
           const isLivre = norm.livres.has(d.iso);
-          const isAniv = App.aniv === d.iso;
+          const isAniv = Boolean(App.user && App.user.temAniv && App.aniv === d.iso);
           if (d.feriado && isLivre) cls.push('lrs-is-flivre');
           else if (d.feriado) cls.push('lrs-is-fer');
           if (setSel.has(d.iso)) cls.push('lrs-is-sel');
@@ -553,8 +770,19 @@
     }
 
     function construirUrlForms(mec, pin, datasStr, anivStr) {
-      if (!LINK_FORMS_PREENCHIDO || LINK_FORMS_PREENCHIDO.indexOf('docs.google.com/forms') === -1) return null;
-      const u = new URL(LINK_FORMS_PREENCHIDO);
+      const baseLink = (window.LINK_FORMS_CONFIG && window.LINK_FORMS_CONFIG.indexOf('docs.google.com') !== -1)
+        ? window.LINK_FORMS_CONFIG
+        : LINK_FORMS_PREENCHIDO;
+      if (!baseLink || baseLink.indexOf('docs.google.com') === -1) return null;
+
+      const linkLimpo = baseLink
+        .trim()
+        .replace(/\/a\/[^/]+\/forms\//i, '/forms/')
+        .replace(/\/forms\/u\/\d+\//i, '/forms/');
+
+      if (/\/(prefill|edit)(\?|$|#)/i.test(linkLimpo)) return 'ERRO_PREFILL';
+
+      const u = new URL(linkLimpo);
       const entries = [];
       u.searchParams.forEach((val, key) => {
         if (key.indexOf('entry.') === 0) entries.push({ key, val });
@@ -580,51 +808,51 @@
     function abrirUrlComFallback(url) {
       const pt = App.lang !== 'EN';
       const msg = document.getElementById('msgSubmeter');
+      if (url === 'ERRO_PREFILL') {
+        msg.className = 'lrs-msg err';
+        msg.textContent = 'O link configurado termina em /prefill ou /edit. No Google Forms clica em "Gerar link" -> "COPIAR LINK" para usar o link terminado em /viewform.';
+        return;
+      }
       msg.className = 'lrs-msg ok';
       msg.innerHTML = (pt
-        ? '✔ Dados prontos! Na janela do Formulário Oficial que abriu, clica no botão <b>"Enviar"</b> no fundo da página.<br>'
-        : '✔ Ready! On the Official Form page that opened, tap <b>"Submit"</b> at the bottom.<br>') +
+        ? '✔ Pedido validado! Na janela do Formulário Oficial que abriu, não alteres nenhum campo e clica em <b>"Enviar"</b> no fundo da página.<br>'
+        : '✔ Validated! On the Official Form page that opened, do not edit any fields and tap <b>"Submit"</b> at the bottom.<br>') +
         `<a class="lrs-bt lrs-bt-az" style="margin-top:8px;" href="${url}" target="_blank" rel="noopener">` +
         (pt ? 'Abrir Formulário Oficial manualmente ➔' : 'Open Official Form manually ➔') + '</a>';
       window.open(url, '_blank');
     }
 
-   function submeterViaForms() {
+    function submeterViaForms() {
+      if (!App.user) return;
       const pt = App.lang !== 'EN';
-      const mec = document.getElementById('inMec').value.trim();
-      const pin = document.getElementById('inPin').value.trim();
-      const direito = Math.max(1, Number(document.getElementById('inDireito').value) || 0);
+      const direito = App.user.direito;
+      const minBloco = Math.min(10, direito);
       const msg = document.getElementById('msgSubmeter');
 
-      if (!mec || !pin) {
-        msg.className = 'lrs-msg err';
-        msg.textContent = pt ? 'Preenche o teu Nº Mecanográfico e o PIN Individual no topo.' : 'Please enter your Employee ID and PIN at the top.';
-        return;
-      }
       if (!validarAnivLocal()) return;
 
       const datas = Array.from(App.sel).sort();
       if (datas.length < direito) {
         msg.className = 'lrs-msg err';
         msg.textContent = pt
-          ? `Não é possível submeter abaixo dos teus dias de férias: marcaste ${datas.length} dias, faltam marcar ${direito - datas.length} dia(s) para completar os ${direito} dias.`
-          : `Cannot submit below your vacation entitlement: you selected ${datas.length} days, please select ${direito - datas.length} more to reach ${direito} days.`;
+          ? `❌ Submissão bloqueada: marcaste ${datas.length} de ${direito} dias. Faltam marcar ${direito - datas.length} dia(s) de férias.`
+          : `❌ Submission blocked: you selected ${datas.length} of ${direito} days. Please select ${direito - datas.length} more day(s).`;
         return;
       }
       if (datas.length > direito) {
         msg.className = 'lrs-msg err';
         msg.textContent = pt
-          ? `Não é possível submeter acima dos teus dias de férias: marcaste ${datas.length} dias, desmarca ${datas.length - direito} dia(s) para ficar exatamente nos ${direito} dias.`
-          : `Cannot submit above your vacation entitlement: you selected ${datas.length} days, please unselect ${datas.length - direito} day(s) to match ${direito} days.`;
+          ? `❌ Submissão bloqueada: marcaste ${datas.length} dias, acima do teu direito de ${direito} dias.`
+          : `❌ Submission blocked: you selected ${datas.length} days, above your entitlement of ${direito} days.`;
         return;
       }
 
       const seq = medirSequencia(datas);
-      if (seq < 10) {
+      if (seq < minBloco) {
         msg.className = 'lrs-msg err';
         msg.textContent = pt
-          ? `Não é possível submeter sem 10 dias úteis seguidos num bloco (maior bloco atual: ${seq} dias${App.aniv ? ', já contando o Dia de Aniversário' : ' — se tens Dia de Aniversário junto às férias, indica-o acima para contar'}).`
-          : `Cannot submit without at least 10 consecutive working days in one block (current longest block: ${seq} days${App.aniv ? ', already counting Birthday Leave' : ' — if your Birthday Leave is adjacent, select it above so it counts'}).`;
+          ? `❌ Submissão bloqueada: é obrigatório pelo menos ${minBloco} dias úteis seguidos num bloco (maior bloco atual: ${seq} dias).`
+          : `❌ Submission blocked: at least ${minBloco} consecutive working days in one block are required (current longest block: ${seq} days).`;
         return;
       }
 
@@ -634,31 +862,26 @@
         return;
       }
 
-      const url = construirUrlForms(mec, pin, datas.join(','), App.aniv);
+      const anivEnviar = App.user.temAniv ? App.aniv : '';
+      const url = construirUrlForms(App.user.mec, App.user.pin, datas.join(','), anivEnviar);
       if (!url) {
         msg.className = 'lrs-msg err';
-        msg.textContent = 'Falta configurar a constante LINK_FORMS_PREENCHIDO no ficheiro HTML.';
+        msg.textContent = 'Falta configurar LINK_FORMS_PREENCHIDO no index.html (ou na célula B5 da aba Config).';
         return;
       }
       abrirUrlComFallback(url);
     }
 
     function enviarApenasAniversario() {
+      if (!App.user || !App.user.temAniv) return;
       const pt = App.lang !== 'EN';
-      const mec = document.getElementById('inMec').value.trim();
-      const pin = document.getElementById('inPin').value.trim();
       const msg = document.getElementById('msgSubmeter');
-      if (!mec || !pin) {
-        msg.className = 'lrs-msg err';
-        msg.textContent = pt ? 'Preenche o Nº Mecanográfico e o PIN no topo.' : 'Enter your Employee ID and PIN at the top.';
-        return;
-      }
       if (!validarAnivLocal() || !App.aniv) {
         msg.className = 'lrs-msg err';
         msg.textContent = pt ? 'Escolhe primeiro uma data válida para o Dia de Aniversário.' : 'Choose a valid Birthday Leave date first.';
         return;
       }
-      const url = construirUrlForms(mec, pin, 'APENAS_ANIVERSARIO', App.aniv);
+      const url = construirUrlForms(App.user.mec, App.user.pin, 'APENAS_ANIVERSARIO', App.aniv);
       if (!url) {
         msg.className = 'lrs-msg err';
         msg.textContent = 'Falta configurar LINK_FORMS_PREENCHIDO.';
@@ -667,7 +890,12 @@
       abrirUrlComFallback(url);
     }
 
-    function limparSelecao() { App.sel = new Set(); document.getElementById('uiAvisoCal').textContent = ''; atualizarPainel(); }
+    function limparSelecao() {
+      App.sel = new Set();
+      document.getElementById('uiAvisoCal').textContent = '';
+      atualizarPainel();
+    }
+
     function alternarRegras() {
       App.regrasAbertas = !App.regrasAbertas;
       document.getElementById('uiCorpoRegras').style.display = App.regrasAbertas ? 'block' : 'none';
@@ -681,13 +909,16 @@
       const t = TXT[id];
       document.getElementById('uiTitulo').textContent = t.titulo;
       document.getElementById('uiSubtitulo').textContent = t.sub;
-      document.getElementById('uiTitRegras').textContent = t.titRegras;
-      document.getElementById('uiCorpoRegras').innerHTML = t.regrasHtml;
+      document.getElementById('btSair').textContent = t.sair;
+      document.getElementById('uiTitLogin').textContent = t.titLogin;
+      document.getElementById('uiSubLogin').textContent = t.subLogin;
       document.getElementById('lblMec').textContent = t.lblMec;
       document.getElementById('lblPin').textContent = t.lblPin;
-      document.getElementById('lblDireito').textContent = t.lblDireito;
+      document.getElementById('btEntrar').textContent = t.btEntrar;
+      document.getElementById('uiTitRegras').textContent = t.titRegras;
+      document.getElementById('uiCorpoRegras').innerHTML = t.regrasHtml;
+      document.getElementById('uiK1T').textContent = t.k1T;
       document.getElementById('uiK2T').textContent = t.k2T;
-      document.getElementById('uiK2S').textContent = t.k2S;
       document.getElementById('uiK3T').textContent = t.k3T;
       document.getElementById('uiK4T').textContent = t.k4T;
       document.getElementById('uiAnivT').textContent = t.anivT;
@@ -698,12 +929,26 @@
       document.getElementById('btSubmeter').textContent = t.btSubmeter;
       document.getElementById('uiLegenda').innerHTML =
         `<span class="lrs-tag c3">${t.leg3}</span><span class="lrs-tag c2">${t.leg2}</span><span class="lrs-tag c1">${t.leg1}</span>` +
-        `<span class="lrs-tag c-fer">${t.legFer}</span><span class="lrs-tag c-flivre">${t.legLivre}</span><span class="lrs-tag c-aniv">${t.legAniv}</span>`;
+        `<span class="lrs-tag c-fer">${t.legFer}</span><span class="lrs-tag c-flivre">${t.legLivre}</span>` +
+        ((!App.user || App.user.temAniv) ? `<span class="lrs-tag c-aniv">${t.legAniv}</span>` : '');
       atualizarPainel();
     }
 
-    document.getElementById('inMec').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('inPin').focus(); });
-    document.getElementById('inPin').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('inDireito').focus(); });
+    document.getElementById('inMec').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const pinEl = document.getElementById('inPin');
+        if (!pinEl.value.trim()) pinEl.focus();
+        else entrarPortal();
+      }
+    });
+    document.getElementById('inPin').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        entrarPortal();
+      }
+    });
+
     definirIdioma('PT');
   </script>
 </body>
