@@ -302,40 +302,70 @@
       const conj = new Set(lista);
       const livres = new Set();
       let libertado = null;
+
       App.semanas.forEach(sem => {
         const ds = App.dias.filter(d => d.iso >= sem.inicioIso && d.iso <= sem.fimIso);
         const fers = ds.filter(d => Boolean(d.feriado));
-        const normais = ds.filter(d => !d.feriado);
-        const lim = Math.max(0, 5 - fers.length);
-        if (fers.length > 0 && normais.filter(d => conj.has(d.iso)).length >= lim) {
+        if (fers.length === 0) return;
+
+        const normaisMarcados = ds.filter(d => !d.feriado && conj.has(d.iso)).length;
+        const fersMarcados = fers.filter(f => conj.has(f.iso));
+
+        // Se marcou 4 ou 5 dias normais (ou se normais + feriados pagos atingisse 5 = 0 dias trabalhados),
+        // trata-se de semana completa: os feriados passam sempre a 0 dias e 0 créditos.
+        if (normaisMarcados >= 4 || (fersMarcados.length > 0 && (normaisMarcados + fersMarcados.length) >= 5)) {
           fers.forEach(f => {
             if (conj.has(f.iso)) { conj.delete(f.iso); libertado = f; }
             livres.add(f.iso);
           });
+        } else if (ds.length === 7 && fersMarcados.length === 0 && (normaisMarcados + fers.length) >= 5) {
+          // Mostra Fer 0d a verde (ex: 3 normais + 2 feriados), mas mantém clicável se a folga calhar num feriado
+          fers.forEach(f => livres.add(f.iso));
         }
       });
+
       return { datas: Array.from(conj).sort(), livres, libertado };
     }
 
     function medirSequencia(datas) {
       const setD = new Set(datas);
       const cheia = {};
+      const bonusSem = {};
+
       App.semanas.forEach(sem => {
         const ds = App.dias.filter(d => d.iso >= sem.inicioIso && d.iso <= sem.fimIso);
-        cheia[sem.idx] = (ds.filter(d => setD.has(d.iso)).length + ds.filter(d => Boolean(d.feriado) && !setD.has(d.iso)).length) >= 5;
+        const ferias = ds.filter(d => setD.has(d.iso)).length;
+        const ferLivres = ds.filter(d => Boolean(d.feriado) && !setD.has(d.iso)).length;
+        const alvo = Math.min(5, ds.length);
+        cheia[sem.idx] = (ferias + ferLivres) >= alvo;
+        bonusSem[sem.idx] = cheia[sem.idx] ? Math.max(0, alvo - ferias) : 0;
       });
+
+      const bonusRest = Object.assign({}, bonusSem);
       let max = 0, cur = 0, ponte = 0, ult = null;
+
       App.dias.forEach(d => {
         const m = setD.has(d.iso);
         const fl = Boolean(d.feriado) && !m;
         if (m || fl) {
           if (cur > 0 && ponte > 0) {
-            if (ponte > ((ult !== null && cheia[ult] && cheia[d.semIdx]) ? 4 : 2)) cur = 0;
+            if (ponte > ((ult !== null && cheia[ult] && cheia[d.semIdx]) ? 4 : 2)) {
+              cur = 0;
+              Object.assign(bonusRest, bonusSem);
+            }
           }
-          ponte = 0; ult = d.semIdx;
-          if (m || (fl && cheia[d.semIdx])) cur++;
+          ponte = 0;
+          ult = d.semIdx;
+          if (m) {
+            cur++;
+          } else if (fl && cheia[d.semIdx] && bonusRest[d.semIdx] > 0) {
+            cur++;
+            bonusRest[d.semIdx]--;
+          }
           if (cur > max) max = cur;
-        } else if (cur > 0) ponte++;
+        } else if (cur > 0) {
+          ponte++;
+        }
       });
       return max;
     }
@@ -346,6 +376,7 @@
         document.getElementById('uiAvisoCal').textContent = pt ? 'Data reservada como Aniversário (🎂).' : 'Date reserved as Birthday (🎂).';
         return;
       }
+
       const tentativa = new Set(App.sel);
       if (tentativa.has(iso)) {
         tentativa.delete(iso);
@@ -354,27 +385,31 @@
         atualizarPainel();
         return;
       }
+
       tentativa.add(iso);
       const n = normalizarFeriados(Array.from(tentativa));
       const dObj = App.mapa[iso];
       const sem = App.semanas.find(s => iso >= s.inicioIso && iso <= s.fimIso);
+
+      if (dObj && dObj.feriado && !n.datas.includes(iso)) {
+        document.getElementById('uiAvisoCal').textContent = pt
+          ? `Semana completa: ${dObj.feriado} já está incluído a 0 dias e 0 créditos.`
+          : `Full week: ${dObj.feriado} is already included at 0 days and 0 credits.`;
+        return;
+      }
+
       if (sem) {
-        const numFers = App.dias.filter(d => d.iso >= sem.inicioIso && d.iso <= sem.fimIso && d.feriado).length;
-        const maxSem = Math.max(0, 5 - numFers);
+        const diasSem = App.dias.filter(d => d.iso >= sem.inicioIso && d.iso <= sem.fimIso);
+        const maxSem = Math.min(5, diasSem.length);
         const qtdSem = n.datas.filter(x => x >= sem.inicioIso && x <= sem.fimIso).length;
-        if (dObj && dObj.feriado && n.livres.has(iso)) {
-          document.getElementById('uiAvisoCal').textContent = pt
-            ? `Semana completa: ${dObj.feriado} já está incluído a 0 dias.`
-            : `Full week: ${dObj.feriado} is already included at 0 days.`;
-          return;
-        }
         if (qtdSem > maxSem) {
           document.getElementById('uiAvisoCal').textContent = pt
-            ? `Limite de ${maxSem} dias de férias na semana ${sem.codigo}.`
-            : `Maximum of ${maxSem} vacation days in week ${sem.codigo}.`;
+            ? `Limite máximo de ${maxSem} dias de férias na semana ${sem.codigo} (2 folgas semanais).`
+            : `Maximum limit of ${maxSem} vacation days in week ${sem.codigo} (2 days off).`;
           return;
         }
       }
+
       App.sel = new Set(n.datas);
       document.getElementById('uiAvisoCal').textContent = n.libertado
         ? (pt ? `Semana completa: ${n.libertado.feriado} passou a 0 dias e 0 créditos!` : `Full week: ${n.libertado.feriado} is now 0 days & 0 credits!`)
