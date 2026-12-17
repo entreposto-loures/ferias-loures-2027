@@ -349,7 +349,7 @@
           const dow = new Date(2027, m - 1, d).getDay();
           if (dow === 1) semIdx++;
           const iso = '2027-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-          const semCod = 'S' + String(semIdx).padStart(2, '0');
+          const semCod = 'KW' + String(semIdx).padStart(2, '0');
           const obj = { iso, mes: m, dia: d, semIdx, semCod, creditos: calcularCreditosDia(iso, m, d), feriado: FERIADOS_2027[iso] || '' };
           App.dias.push(obj);
           App.mapa[iso] = obj;
@@ -585,11 +585,11 @@
           avisoEl.style.color = 'var(--lrs-red)';
           avisoEl.textContent = temAnivSem
             ? (pt
-              ? `Limite de ${maxSem} dias de férias na semana ${sem.codigo} (já tens Aniversário 🎂 nesta semana).`
-              : `Maximum of ${maxSem} vacation days in week ${sem.codigo} (Birthday Leave 🎂 is in this week).`)
+              ? `Limite de ${maxSem} dias de férias na ${sem.codigo} (já tens Aniversário 🎂 nesta KW).`
+              : `Maximum of ${maxSem} vacation days in ${sem.codigo} (Birthday Leave 🎂 is in this KW).`)
             : (pt
-              ? `Limite máximo de ${maxSem} dias de férias na semana ${sem.codigo} (2 folgas semanais).`
-              : `Maximum limit of ${maxSem} vacation days in week ${sem.codigo} (2 days off).`);
+              ? `Limite máximo de ${maxSem} dias de férias na ${sem.codigo} (2 folgas semanais).`
+              : `Maximum limit of ${maxSem} vacation days in ${sem.codigo} (2 days off).`);
           return;
         }
       }
@@ -638,8 +638,8 @@
         if (qtdNaSem > maxComAniv) {
           el.style.color = '#991B1B';
           el.textContent = pt
-            ? `A semana ${sem.codigo} já tem ${qtdNaSem} dias de férias. Desmarca 1 dia nessa semana primeiro (máx. ${maxComAniv} dias + aniversário).`
-            : `Week ${sem.codigo} already has ${qtdNaSem} vacation days. Unselect 1 day in that week first (max ${maxComAniv} days + birthday).`;
+            ? `A ${sem.codigo} já tem ${qtdNaSem} dias de férias. Desmarca 1 dia nessa KW primeiro (máx. ${maxComAniv} dias + aniversário).`
+            : `${sem.codigo} already has ${qtdNaSem} vacation days. Unselect 1 day in that KW first (max ${maxComAniv} days + birthday).`;
           App.aniv = ''; inputEl.value = ''; atualizarPainel(); return false;
         }
       }
@@ -735,7 +735,7 @@
           else if (d.feriado) tag = 'Fer 0d';
 
           cel.innerHTML = `<span>${d.dia}</span><small>${tag}</small>`;
-          if (d.feriado) cel.title = `${d.feriado} (0 dias · 0 créd.)`;
+          cel.title = d.feriado ? `${d.semCod} · ${d.feriado} (0 dias · 0 créd.)` : `${d.semCod} · ${d.creditos} créd.`;
           cel.addEventListener('click', () => clicarDia(d.iso));
           grid.appendChild(cel);
         });
