@@ -84,6 +84,27 @@
     .lrs-msg { margin-top: 10px; padding: 11px 13px; border-radius: 6px; font-weight: 600; display: none; }
     .lrs-msg.ok { display: block; background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
     .lrs-msg.err { display: block; background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+
+    .recibo-card { max-width: 760px; margin: 0 auto; background: #FFF; border: 1px solid #CBD5E1; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,0.06); }
+    .recibo-hdr { background: #003876; color: #FFF; padding: 14px 18px; border-bottom: 4px solid #FFF000; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .recibo-body { padding: 16px 18px; }
+    .recibo-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .recibo-kpi { background: #F1F5F9; border-left: 4px solid #0050AA; padding: 8px 10px; border-radius: 5px; }
+    .recibo-kpi small { display: block; font-size: 10px; text-transform: uppercase; color: #475569; font-weight: 700; }
+    .recibo-kpi b { font-size: 15px; color: #003876; }
+    .recibo-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 14px; }
+    .recibo-tbl th, .recibo-tbl td { border: 1px solid #CBD5E1; padding: 7px 9px; text-align: left; }
+    .recibo-tbl th { background: #003876; color: #FFF; }
+    .recibo-aviso { background: #FEF9C3; border: 1px solid #FDE047; color: #854D0E; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #FFF !important; }
+      .lrs-bar, .no-print-recibo, #vistaLogin, #vistaCalendario { display: none !important; }
+      .lrs-wrap { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+      .recibo-card { border: 1px solid #CBD5E1; box-shadow: none !important; max-width: 100%; }
+      .recibo-kpis { grid-template-columns: repeat(4, 1fr); }
+    }
   </style>
 </head>
 <body>
@@ -134,7 +155,7 @@
       <div id="msgLogin" class="lrs-msg"></div>
     </section>
 
-    <!-- ECRÃ 2: CALENDÁRIO PERSONALIZADO DO COLABORADOR -->
+<!-- ECRÃ 2: CALENDÁRIO PERSONALIZADO DO COLABORADOR -->
     <div id="vistaCalendario" style="display:none;">
 
       <section class="lrs-box">
@@ -198,12 +219,20 @@
         </label>
         <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
           <button type="button" class="lrs-bt lrs-bt-vd" style="padding:11px 22px; font-size:15px;" id="btSubmeter" onclick="submeterViaForms()">Continuar e Enviar no Formulário Oficial ➔</button>
-          <button type="button" class="lrs-bt lrs-bt-az" style="padding:11px 16px; font-size:14px;" id="btPdfComprovativo" onclick="descarregarComprovativoPdf()">📄 Descarregar Comprovativo (PDF)</button>
         </div>
         <div id="msgSubmeter" class="lrs-msg"></div>
       </section>
 
     </div>
+
+    <!-- ECRÃ 3: COMPROVATIVO (SÓ ABRE PELO LINK DE CONFIRMAÇÃO DO GOOGLE FORMS) -->
+    <section id="vistaComprovativo" style="display:none;">
+      <div class="no-print-recibo" style="max-width:760px; margin:0 auto 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <a class="lrs-bt" href="./" id="btVoltarPortal">← Voltar ao Portal</a>
+        <button type="button" class="lrs-bt lrs-bt-vd" style="padding:10px 18px; font-size:14px;" id="btPdfComprovativo" onclick="window.print()">📄 Descarregar Comprovativo (PDF)</button>
+      </div>
+      <div id="corpoComprovativo"></div>
+    </section>
 
   </main>
 
@@ -780,6 +809,27 @@
       return u.toString();
     }
 
+   function guardarDadosComprovativoLocal(datas, anivIso, soAniv) {
+      if (!App.user) return;
+      const lista = Array.isArray(datas) ? datas : [];
+      const creds = lista.reduce((s, iso) => s + (App.mapa[iso] && !App.mapa[iso].feriado ? App.mapa[iso].creditos : 0), 0);
+      const seq = soAniv ? 0 : medirSequencia(lista);
+      const payload = {
+        mec: App.user.mec,
+        direito: App.user.direito,
+        datas: lista,
+        creds: creds,
+        seq: seq,
+        aniv: anivIso || '',
+        soAniv: Boolean(soAniv),
+        lang: App.lang || 'PT',
+        ts: Date.now()
+      };
+      try {
+        localStorage.setItem('LOURES27_COMPROVATIVO_27', JSON.stringify(payload));
+      } catch (e) {}
+    }
+
     function abrirUrlComFallback(url) {
       const pt = App.lang !== 'EN';
       const msg = document.getElementById('msgSubmeter');
@@ -790,8 +840,8 @@
       }
       msg.className = 'lrs-msg ok';
       msg.innerHTML = (pt
-        ? '✔ Pedido validado! Na janela do Formulário Oficial que abriu, não alteres nenhum campo e clica em <b>"Enviar"</b> no fundo da página.<br>'
-        : '✔ Validated! On the Official Form page that opened, do not edit any fields and tap <b>"Submit"</b> at the bottom.<br>') +
+        ? '✔ Pedido validado! Na janela do Formulário Oficial que abriu, não alteres nenhum campo e clica em <b>"Enviar"</b> no fundo da página. O link para descarregares o teu <b>Comprovativo PDF</b> aparece logo no ecrã final de confirmação.<br>'
+        : '✔ Validated! On the Official Form page that opened, do not edit any fields and tap <b>"Submit"</b> at the bottom. The link to download your <b>PDF Receipt</b> appears right on the final confirmation screen.<br>') +
         `<a class="lrs-bt lrs-bt-az" style="margin-top:8px;" href="${url}" target="_blank" rel="noopener">` +
         (pt ? 'Abrir Formulário Oficial manualmente ➔' : 'Open Official Form manually ➔') + '</a>';
       window.open(url, '_blank');
@@ -844,6 +894,7 @@
         msg.textContent = 'Falta colocar o link preenchido do Google Forms na célula B5 da aba Config (e exportar dados.js) ou no topo do index.html.';
         return;
       }
+      guardarDadosComprovativoLocal(datas, anivEnviar, false);
       abrirUrlComFallback(url);
     }
 
@@ -862,31 +913,39 @@
         msg.textContent = 'Falta colocar o link preenchido do Google Forms na célula B5 da aba Config (e exportar dados.js).';
         return;
       }
+      guardarDadosComprovativoLocal([], App.aniv, true);
       abrirUrlComFallback(url);
     }
 
-    function descarregarComprovativoPdf() {
-      if (!App.user) return;
-      const pt = App.lang !== 'EN';
-      const msg = document.getElementById('msgSubmeter');
-      const datas = Array.from(App.sel).sort();
-      const aniv = App.user.temAniv ? (App.aniv || '') : '';
+    function renderizarVistaComprovativo() {
+      const alvo = document.getElementById('corpoComprovativo');
+      if (!alvo) return;
 
-      if (datas.length === 0 && !aniv) {
-        msg.className = 'lrs-msg err';
-        msg.textContent = pt
-          ? 'Seleciona primeiro os teus dias de férias no calendário para gerar o comprovativo.'
-          : 'Please select your vacation days on the calendar first to generate the receipt.';
+      const pt = App.lang !== 'EN';
+      const btVoltar = document.getElementById('btVoltarPortal');
+      if (btVoltar) btVoltar.textContent = pt ? '← Voltar ao Portal' : '← Back to Portal';
+
+      let dados = null;
+      try {
+        const raw = localStorage.getItem('LOURES27_COMPROVATIVO_27');
+        if (raw) dados = JSON.parse(raw);
+      } catch (e) {}
+
+      if (!dados || !dados.mec || (dados.ts && (Date.now() - dados.ts > 2 * 3600 * 1000))) {
+        document.getElementById('btPdfComprovativo').style.display = 'none';
+        alvo.innerHTML = `<div class="lrs-box" style="max-width:640px;margin:24px auto;text-align:center;">` +
+          `<h2 style="color:var(--lrs-navy);margin:0 0 8px;">${pt ? '✅ Formulário Submetido' : '✅ Form Submitted'}</h2>` +
+          `<p style="color:var(--lrs-sub);margin:0 0 14px;">${pt ? 'O teu pedido foi enviado no Google Forms. Não foram encontrados dados recentes neste navegador (por exemplo, se abriste o link noutro browser, em modo privado ou há mais de 2 horas).' : 'Your request was submitted on Google Forms. No recent session data was found in this browser (e.g. opened in another browser, private mode, or over 2 hours ago).'}</p>` +
+          `<a class="lrs-bt lrs-bt-az" href="./">${pt ? 'Voltar ao Portal' : 'Back to Portal'}</a>` +
+        `</div>`;
         return;
       }
 
-      const creds = datas.reduce((s, iso) => s + (App.mapa[iso] && !App.mapa[iso].feriado ? App.mapa[iso].creditos : 0), 0);
-      const seq = medirSequencia(datas);
-      const agora = new Date().toLocaleString(pt ? 'pt-PT' : 'en-GB');
-      const loc = pt ? 'pt-PT' : 'en-GB';
-      const fmtM = new Intl.DateTimeFormat(loc, { month: 'long' });
+      document.getElementById('btPdfComprovativo').style.display = 'inline-block';
+      const datas = Array.isArray(dados.datas) ? dados.datas : [];
+      const dataEmissao = new Date(dados.ts || Date.now()).toLocaleString(pt ? 'pt-PT' : 'en-GB');
+      const fmtM = new Intl.DateTimeFormat(pt ? 'pt-PT' : 'en-GB', { month: 'long' });
 
-      // Agrupa as datas por mês para leitura limpa
       const porMes = {};
       datas.forEach(iso => {
         const m = Number(iso.slice(5, 7));
@@ -899,9 +958,9 @@
         const nomeMes = fmtM.format(new Date(2027, m - 1, 1));
         const tit = nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1) + ' 2027';
         return `<tr><td><b>${tit}</b></td><td>${porMes[m].join(', ')}</td><td style="text-align:center;"><b>${porMes[m].length}d</b></td></tr>`;
-      }).join('') || `<tr><td colspan="3" style="text-align:center;color:#64748B;">${pt ? 'Sem dias de férias selecionados' : 'No vacation days selected'}</td></tr>`;
+      }).join('') || `<tr><td colspan="3" style="text-align:center;color:#64748B;">${pt ? 'Submissão apenas de Dia de Aniversário' : 'Birthday Leave submission only'}</td></tr>`;
 
-      const logoSvg = `<svg viewBox="0 0 1000 1000" width="46" height="46" style="display:block;border-radius:4px;">` +
+      const logoSvg = `<svg viewBox="0 0 1000 1000" width="46" height="46" style="display:block;border-radius:4px;flex-shrink:0;">` +
         `<rect width="1000" height="1000" fill="#0050AA" stroke="#FFFFFF" stroke-width="28"/>` +
         `<circle cx="500" cy="500" r="445" fill="#FFF000" stroke="#E60A14" stroke-width="28"/>` +
         `<path fill="#0050AA" d="M103 423 H258 V460 H231 V551 L309 501 V588 H103 V551 H128 V460 H103 Z"/>` +
@@ -910,64 +969,32 @@
         `<circle cx="392" cy="355" r="54" fill="#E60A14"/>` +
         `<path fill="#E60A14" d="M396 434 L472 510 L508 474 V504 L385 627 L368 610 L389 589 L330 530 L309 551 V521 Z"/></svg>`;
 
-      const tagAbre = '<scr' + 'ipt>';
-      const tagFecha = '</scr' + 'ipt>';
-
-      const htmlDoc = `<!DOCTYPE html><html lang="${pt ? 'pt' : 'en'}"><head><meta charset="UTF-8">` +
-        `<title>${pt ? 'Comprovativo Pedido Férias 2027' : '2027 Vacation Request Receipt'} — #${App.user.mec}</title>` +
-        `<style>` +
-          `@page { size: A4 portrait; margin: 14mm; }` +
-          `* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }` +
-          `body { font-family: Arial, Helvetica, sans-serif; color: #0F172A; margin: 0; padding: 14px; background: #F8FAFC; }` +
-          `.card { max-width: 760px; margin: 0 auto; background: #FFF; border: 1px solid #CBD5E1; border-radius: 8px; overflow: hidden; }` +
-          `.hdr { background: #003876; color: #FFF; padding: 14px 18px; border-bottom: 4px solid #FFF000; display: flex; justify-content: space-between; align-items: center; gap: 12px; }` +
-          `.hdr h1 { margin: 0; font-size: 16px; } .hdr small { color: #DBEAFE; font-size: 11.5px; }` +
-          `.body { padding: 16px 18px; }` +
-          `.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }` +
-          `.kpi { background: #F1F5F9; border-left: 4px solid #0050AA; padding: 8px 10px; border-radius: 5px; }` +
-          `.kpi small { display: block; font-size: 10px; text-transform: uppercase; color: #475569; font-weight: 700; }` +
-          `.kpi b { font-size: 15px; color: #003876; }` +
-          `table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 14px; }` +
-          `th, td { border: 1px solid #CBD5E1; padding: 7px 9px; text-align: left; }` +
-          `th { background: #003876; color: #FFF; }` +
-          `.aviso { background: #FEF9C3; border: 1px solid #FDE047; color: #854D0E; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; }` +
-          `.no-print { text-align: right; max-width: 760px; margin: 0 auto 10px; }` +
-          `.no-print button { background: #16A34A; color: #FFF; border: none; padding: 9px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }` +
-          `@media print { body { background: #FFF; padding: 0; } .card { border: none; } .no-print { display: none !important; } }` +
-        `</style></head><body>` +
-        `<div class="no-print"><button onclick="window.print()">📄 ${pt ? 'Guardar como PDF / Imprimir' : 'Save as PDF / Print'}</button></div>` +
-        `<div class="card">` +
-          `<div class="hdr"><div><h1>${pt ? 'COMPROVATIVO DE PEDIDO DE FÉRIAS 2027' : '2027 VACATION REQUEST RECEIPT'}</h1><small>Entreposto de Loures · ${pt ? 'Emitido em' : 'Issued on'} ${agora}</small></div>${logoSvg}</div>` +
-          `<div class="body">` +
-            `<div class="kpis">` +
-              `<div class="kpi"><small>${pt ? 'Nº Mecanográfico' : 'Employee ID'}</small><b>#${App.user.mec}</b></div>` +
-              `<div class="kpi"><small>${pt ? 'Dias Selecionados' : 'Selected Days'}</small><b>${datas.length} / ${App.user.direito}</b></div>` +
-              `<div class="kpi"><small>${pt ? 'Créditos Estimados' : 'Est. Credits'}</small><b>${creds}</b></div>` +
-              `<div class="kpi"><small>${pt ? 'Maior Bloco' : 'Longest Block'}</small><b>${seq} ${pt ? 'dias' : 'days'}</b></div>` +
+      alvo.innerHTML =
+        `<div class="recibo-card">` +
+          `<div class="recibo-hdr">` +
+            `<div>` +
+              `<h2 style="margin:0;font-size:16px;">${pt ? 'COMPROVATIVO DE PEDIDO DE FÉRIAS 2027' : '2027 VACATION REQUEST RECEIPT'}</h2>` +
+              `<small style="color:#DBEAFE;font-size:11.5px;">Entreposto de Loures · ${pt ? 'Submetido em' : 'Submitted on'} ${dataEmissao}</small>` +
             `</div>` +
-            (aniv ? `<p style="margin:0 0 12px;font-size:13px;"><b>🎂 ${pt ? 'Dia de Aniversário (0 créditos):' : 'Birthday Leave (0 credits):'}</b> ${aniv}</p>` : '') +
-            `<table><thead><tr><th style="width:28%;">${pt ? 'Mês' : 'Month'}</th><th>${pt ? 'Dias Marcados' : 'Selected Days'}</th><th style="width:14%;text-align:center;">Total</th></tr></thead><tbody>${linhasMeses}</tbody></table>` +
-            `<div class="aviso">ℹ️ ${pt ? 'Nota: Este comprovativo regista apenas o teu pedido submetido. As datas definitivas ficam sujeitas a validação da chefia.' : 'Note: This receipt only records your submitted request. Final dates are subject to management approval.'}</div>` +
+            logoSvg +
           `</div>` +
-        `</div>` +
-        `${tagAbre}window.onload=function(){setTimeout(function(){window.focus();window.print();},300);};${tagFecha}` +
-        `</body></html>`;
-
-      const jan = window.open('', '_blank');
-      if (jan) {
-        jan.document.open();
-        jan.document.write(htmlDoc);
-        jan.document.close();
-      } else {
-        const b = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(b);
-        a.download = `Comprovativo_Ferias_2027_${App.user.mec}.html`;
-        a.click();
-      }
+          `<div class="recibo-body">` +
+            `<div class="recibo-kpis">` +
+              `<div class="recibo-kpi"><small>${pt ? 'Nº Mecanográfico' : 'Employee ID'}</small><b>#${dados.mec}</b></div>` +
+              `<div class="recibo-kpi"><small>${pt ? 'Dias Submetidos' : 'Submitted Days'}</small><b>${dados.soAniv ? '🎂' : (datas.length + ' / ' + dados.direito)}</b></div>` +
+              `<div class="recibo-kpi"><small>${pt ? 'Créditos Estimados' : 'Est. Credits'}</small><b>${dados.creds}</b></div>` +
+              `<div class="recibo-kpi"><small>${pt ? 'Maior Bloco' : 'Longest Block'}</small><b>${dados.soAniv ? '-' : (dados.seq + (pt ? ' dias' : ' days'))}</b></div>` +
+            `</div>` +
+            (dados.aniv ? `<p style="margin:0 0 12px;font-size:13px;"><b>🎂 ${pt ? 'Dia de Aniversário (0 créditos):' : 'Birthday Leave (0 credits):'}</b> ${dados.aniv}</p>` : '') +
+            `<table class="recibo-tbl"><thead><tr><th style="width:28%;">${pt ? 'Mês' : 'Month'}</th><th>${pt ? 'Dias Marcados' : 'Selected Days'}</th><th style="width:14%;text-align:center;">Total</th></tr></thead><tbody>${linhasMeses}</tbody></table>` +
+            `<div class="recibo-aviso">ℹ️ ${pt ? 'Este comprovativo confirma o pedido submetido no Formulário Oficial. As datas definitivas ficam sujeitas a validação da chefia.' : 'This receipt confirms the request submitted via the Official Form. Final dates are subject to management approval.'}</div>` +
+          `</div>` +
+        `</div>`;
     }
+
     function limparSelecao() {
       App.sel = new Set();
+      try { localStorage.removeItem('LOURES27_COMPROVATIVO_27'); } catch (e) {}
       document.getElementById('uiAvisoCal').textContent = '';
       atualizarPainel();
     }
@@ -1003,12 +1030,14 @@
       document.getElementById('btLimparCal').textContent = t.btLimpar;
       document.getElementById('uiTxtConfirmo').textContent = t.confirmo;
       document.getElementById('btSubmeter').textContent = t.btSubmeter;
-      document.getElementById('btPdfComprovativo').textContent = t.btPdf;
+      const btPdfEl = document.getElementById('btPdfComprovativo');
+      if (btPdfEl) btPdfEl.textContent = t.btPdf || (id === 'EN' ? '📄 Download Receipt (PDF)' : '📄 Descarregar Comprovativo (PDF)');
       document.getElementById('uiLegenda').innerHTML =
         `<span class="lrs-tag c3">${t.leg3}</span><span class="lrs-tag c2">${t.leg2}</span><span class="lrs-tag c1">${t.leg1}</span>` +
         `<span class="lrs-tag c-flivre">${t.legLivre}</span>` +
         ((!App.user || App.user.temAniv) ? `<span class="lrs-tag c-aniv">${t.legAniv}</span>` : '');
       atualizarPainel();
+      if (App.modoRecibo) renderizarVistaComprovativo();
     }
 
     document.getElementById('inMec').addEventListener('keydown', e => {
@@ -1026,7 +1055,24 @@
       }
     });
 
-    definirIdioma('PT');
+    if (new URLSearchParams(window.location.search).get('comprovativo') === '2027') {
+      App.modoRecibo = true;
+      let langInicial = 'PT';
+      try {
+        const r = JSON.parse(localStorage.getItem('LOURES27_COMPROVATIVO_27') || 'null');
+        if (r && r.lang) langInicial = r.lang;
+      } catch (e) {}
+      document.getElementById('vistaLogin').style.display = 'none';
+      document.getElementById('vistaCalendario').style.display = 'none';
+      document.getElementById('vistaComprovativo').style.display = 'block';
+      definirIdioma(langInicial);
+      setTimeout(() => {
+        const btP = document.getElementById('btPdfComprovativo');
+        if (btP && btP.style.display !== 'none') window.print();
+      }, 450);
+    } else {
+      definirIdioma('PT');
+    }
   </script>
 </body>
 </html>
