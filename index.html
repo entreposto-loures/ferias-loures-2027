@@ -198,6 +198,7 @@
         </label>
         <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
           <button type="button" class="lrs-bt lrs-bt-vd" style="padding:11px 22px; font-size:15px;" id="btSubmeter" onclick="submeterViaForms()">Continuar e Enviar no Formulário Oficial ➔</button>
+          <button type="button" class="lrs-bt lrs-bt-az" style="padding:11px 16px; font-size:14px;" id="btPdfComprovativo" onclick="descarregarComprovativoPdf()">📄 Descarregar Comprovativo (PDF)</button>
         </div>
         <div id="msgSubmeter" class="lrs-msg"></div>
       </section>
@@ -387,6 +388,7 @@
         btLimpar: 'Limpar Férias',
         confirmo: 'Confirmo os meus dias de férias para 2027. Na janela seguinte do Formulário Oficial, não alteres nenhum campo e clica apenas em "Enviar".',
         btSubmeter: 'Continuar e Enviar no Formulário Oficial ➔',
+        btPdf: '📄 Descarregar Comprovativo (PDF)',
         leg3: '3 Créd.', leg2: '2 Créd.', leg1: '1 Créd.',
         legLivre: 'Feriado (0 dias · 0 créd.)', legAniv: '🎂 Aniversário'
       },
@@ -415,6 +417,7 @@
         btLimpar: 'Clear Selection',
         confirmo: 'I confirm my 2027 vacation dates. On the next Official Form screen, do not edit any fields and simply tap "Submit".',
         btSubmeter: 'Continue & Submit on Official Form ➔',
+        btPdf: '📄 Download Receipt (PDF)',
         leg3: '3 Cr.', leg2: '2 Cr.', leg1: '1 Cr.',
         legLivre: 'Holiday (0 days · 0 cr.)', legAniv: '🎂 Birthday'
       }
@@ -862,6 +865,107 @@
       abrirUrlComFallback(url);
     }
 
+    function descarregarComprovativoPdf() {
+      if (!App.user) return;
+      const pt = App.lang !== 'EN';
+      const msg = document.getElementById('msgSubmeter');
+      const datas = Array.from(App.sel).sort();
+      const aniv = App.user.temAniv ? (App.aniv || '') : '';
+
+      if (datas.length === 0 && !aniv) {
+        msg.className = 'lrs-msg err';
+        msg.textContent = pt
+          ? 'Seleciona primeiro os teus dias de férias no calendário para gerar o comprovativo.'
+          : 'Please select your vacation days on the calendar first to generate the receipt.';
+        return;
+      }
+
+      const creds = datas.reduce((s, iso) => s + (App.mapa[iso] && !App.mapa[iso].feriado ? App.mapa[iso].creditos : 0), 0);
+      const seq = medirSequencia(datas);
+      const agora = new Date().toLocaleString(pt ? 'pt-PT' : 'en-GB');
+      const loc = pt ? 'pt-PT' : 'en-GB';
+      const fmtM = new Intl.DateTimeFormat(loc, { month: 'long' });
+
+      // Agrupa as datas por mês para leitura limpa
+      const porMes = {};
+      datas.forEach(iso => {
+        const m = Number(iso.slice(5, 7));
+        const d = iso.slice(8, 10);
+        if (!porMes[m]) porMes[m] = [];
+        porMes[m].push(d);
+      });
+
+      const linhasMeses = Object.keys(porMes).map(Number).sort((a, b) => a - b).map(m => {
+        const nomeMes = fmtM.format(new Date(2027, m - 1, 1));
+        const tit = nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1) + ' 2027';
+        return `<tr><td><b>${tit}</b></td><td>${porMes[m].join(', ')}</td><td style="text-align:center;"><b>${porMes[m].length}d</b></td></tr>`;
+      }).join('') || `<tr><td colspan="3" style="text-align:center;color:#64748B;">${pt ? 'Sem dias de férias selecionados' : 'No vacation days selected'}</td></tr>`;
+
+      const logoSvg = `<svg viewBox="0 0 1000 1000" width="46" height="46" style="display:block;border-radius:4px;">` +
+        `<rect width="1000" height="1000" fill="#0050AA" stroke="#FFFFFF" stroke-width="28"/>` +
+        `<circle cx="500" cy="500" r="445" fill="#FFF000" stroke="#E60A14" stroke-width="28"/>` +
+        `<path fill="#0050AA" d="M103 423 H258 V460 H231 V551 L309 501 V588 H103 V551 H128 V460 H103 Z"/>` +
+        `<path fill="#0050AA" fill-rule="evenodd" d="M483 423 H608 C665 423 698 456 698 505.5 C698 555 665 588 608 588 H483 V551 H508 V460 H483 Z M588 460 H598 C616 460 626 477 626 505.5 C626 534 616 551 598 551 H588 Z"/>` +
+        `<path fill="#0050AA" d="M706 423 H861 V460 H834 V551 L912 501 V588 H706 V551 H731 V460 H706 Z"/>` +
+        `<circle cx="392" cy="355" r="54" fill="#E60A14"/>` +
+        `<path fill="#E60A14" d="M396 434 L472 510 L508 474 V504 L385 627 L368 610 L389 589 L330 530 L309 551 V521 Z"/></svg>`;
+
+      const tagAbre = '<scr' + 'ipt>';
+      const tagFecha = '</scr' + 'ipt>';
+
+      const htmlDoc = `<!DOCTYPE html><html lang="${pt ? 'pt' : 'en'}"><head><meta charset="UTF-8">` +
+        `<title>${pt ? 'Comprovativo Pedido Férias 2027' : '2027 Vacation Request Receipt'} — #${App.user.mec}</title>` +
+        `<style>` +
+          `@page { size: A4 portrait; margin: 14mm; }` +
+          `* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }` +
+          `body { font-family: Arial, Helvetica, sans-serif; color: #0F172A; margin: 0; padding: 14px; background: #F8FAFC; }` +
+          `.card { max-width: 760px; margin: 0 auto; background: #FFF; border: 1px solid #CBD5E1; border-radius: 8px; overflow: hidden; }` +
+          `.hdr { background: #003876; color: #FFF; padding: 14px 18px; border-bottom: 4px solid #FFF000; display: flex; justify-content: space-between; align-items: center; gap: 12px; }` +
+          `.hdr h1 { margin: 0; font-size: 16px; } .hdr small { color: #DBEAFE; font-size: 11.5px; }` +
+          `.body { padding: 16px 18px; }` +
+          `.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }` +
+          `.kpi { background: #F1F5F9; border-left: 4px solid #0050AA; padding: 8px 10px; border-radius: 5px; }` +
+          `.kpi small { display: block; font-size: 10px; text-transform: uppercase; color: #475569; font-weight: 700; }` +
+          `.kpi b { font-size: 15px; color: #003876; }` +
+          `table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 14px; }` +
+          `th, td { border: 1px solid #CBD5E1; padding: 7px 9px; text-align: left; }` +
+          `th { background: #003876; color: #FFF; }` +
+          `.aviso { background: #FEF9C3; border: 1px solid #FDE047; color: #854D0E; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; }` +
+          `.no-print { text-align: right; max-width: 760px; margin: 0 auto 10px; }` +
+          `.no-print button { background: #16A34A; color: #FFF; border: none; padding: 9px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }` +
+          `@media print { body { background: #FFF; padding: 0; } .card { border: none; } .no-print { display: none !important; } }` +
+        `</style></head><body>` +
+        `<div class="no-print"><button onclick="window.print()">📄 ${pt ? 'Guardar como PDF / Imprimir' : 'Save as PDF / Print'}</button></div>` +
+        `<div class="card">` +
+          `<div class="hdr"><div><h1>${pt ? 'COMPROVATIVO DE PEDIDO DE FÉRIAS 2027' : '2027 VACATION REQUEST RECEIPT'}</h1><small>Entreposto de Loures · ${pt ? 'Emitido em' : 'Issued on'} ${agora}</small></div>${logoSvg}</div>` +
+          `<div class="body">` +
+            `<div class="kpis">` +
+              `<div class="kpi"><small>${pt ? 'Nº Mecanográfico' : 'Employee ID'}</small><b>#${App.user.mec}</b></div>` +
+              `<div class="kpi"><small>${pt ? 'Dias Selecionados' : 'Selected Days'}</small><b>${datas.length} / ${App.user.direito}</b></div>` +
+              `<div class="kpi"><small>${pt ? 'Créditos Estimados' : 'Est. Credits'}</small><b>${creds}</b></div>` +
+              `<div class="kpi"><small>${pt ? 'Maior Bloco' : 'Longest Block'}</small><b>${seq} ${pt ? 'dias' : 'days'}</b></div>` +
+            `</div>` +
+            (aniv ? `<p style="margin:0 0 12px;font-size:13px;"><b>🎂 ${pt ? 'Dia de Aniversário (0 créditos):' : 'Birthday Leave (0 credits):'}</b> ${aniv}</p>` : '') +
+            `<table><thead><tr><th style="width:28%;">${pt ? 'Mês' : 'Month'}</th><th>${pt ? 'Dias Marcados' : 'Selected Days'}</th><th style="width:14%;text-align:center;">Total</th></tr></thead><tbody>${linhasMeses}</tbody></table>` +
+            `<div class="aviso">ℹ️ ${pt ? 'Nota: Este comprovativo regista apenas o teu pedido submetido. As datas definitivas ficam sujeitas a validação da chefia.' : 'Note: This receipt only records your submitted request. Final dates are subject to management approval.'}</div>` +
+          `</div>` +
+        `</div>` +
+        `${tagAbre}window.onload=function(){setTimeout(function(){window.focus();window.print();},300);};${tagFecha}` +
+        `</body></html>`;
+
+      const jan = window.open('', '_blank');
+      if (jan) {
+        jan.document.open();
+        jan.document.write(htmlDoc);
+        jan.document.close();
+      } else {
+        const b = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = `Comprovativo_Ferias_2027_${App.user.mec}.html`;
+        a.click();
+      }
+    }
     function limparSelecao() {
       App.sel = new Set();
       document.getElementById('uiAvisoCal').textContent = '';
@@ -899,6 +1003,7 @@
       document.getElementById('btLimparCal').textContent = t.btLimpar;
       document.getElementById('uiTxtConfirmo').textContent = t.confirmo;
       document.getElementById('btSubmeter').textContent = t.btSubmeter;
+      document.getElementById('btPdfComprovativo').textContent = t.btPdf;
       document.getElementById('uiLegenda').innerHTML =
         `<span class="lrs-tag c3">${t.leg3}</span><span class="lrs-tag c2">${t.leg2}</span><span class="lrs-tag c1">${t.leg1}</span>` +
         `<span class="lrs-tag c-flivre">${t.legLivre}</span>` +
