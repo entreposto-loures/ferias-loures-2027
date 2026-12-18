@@ -359,11 +359,29 @@
       }
     }
 
+    function aplicarCreditosDeDadosJs() {
+      if (!window.CREDITOS_2027 || !App.dias.length) return;
+      App.dias.forEach(d => {
+        const cr = window.CREDITOS_2027[d.iso];
+        if (cr !== undefined && cr !== null && !isNaN(Number(cr))) {
+          d.creditos = Number(cr);
+        }
+      });
+    }
+
     function carregarDadosJs(cb) {
-      if (window.DADOS_ACESSO_27) { cb(true); return; }
+      if (window.DADOS_ACESSO_27) {
+        aplicarCreditosDeDadosJs();
+        cb(true);
+        return;
+      }
       const s = document.createElement('script');
       s.src = './dados.js?v=' + Date.now();
-      s.onload = () => cb(Boolean(window.DADOS_ACESSO_27));
+      s.onload = () => {
+        aplicarCreditosDeDadosJs();
+        if (App.user) atualizarPainel();
+        cb(Boolean(window.DADOS_ACESSO_27));
+      };
       s.onerror = () => cb(false);
       document.head.appendChild(s);
     }
